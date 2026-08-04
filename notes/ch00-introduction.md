@@ -1,0 +1,65 @@
+# Capítulo 0 — Introducción
+
+> Fuente oficial: [doc.rust-lang.org/book/ch00-00-introduction.html](https://doc.rust-lang.org/book/ch00-00-introduction.html) · texto verificado directamente contra el repositorio [rust-lang/book](https://github.com/rust-lang/book) antes de escribir esta nota, para no inventar ni un detalle.
+
+No hay ejercicio de código en este capítulo: la Introducción es puramente conceptual, así que esta nota reemplaza al mini-proyecto de las próximas lecciones. El primer código lo escribimos en el Capítulo 1.
+
+## Qué problema resuelve Rust
+
+El libro lo plantea así: en el diseño de lenguajes de programación suele haber una tensión entre **ergonomía de alto nivel** (facilidad de uso, expresividad) y **control de bajo nivel** (gestión manual de memoria, rendimiento predecible). Tradicionalmente tenías que elegir bando: C/C++ te dan control total sobre la memoria pero te hacen responsable de no romper nada (use-after-free, data races, buffer overflows...); Python/Java/Go te dan ergonomía y seguridad de memoria, pero a cambio de un recolector de basura (GC) que añade una capa de indirección y de coste en tiempo de ejecución que no siempre puedes permitirte.
+
+Rust apuesta por no elegir: te da control de bajo nivel (sabes exactamente cuándo se libera cada byte de memoria, sin GC) *y* ergonomía y seguridad de alto nivel, gracias a que el **compilador** — no un recolector de basura en tiempo de ejecución — verifica en tiempo de compilación que no vas a tener use-after-free, data races, ni null pointer dereferences. Ese es el eje de todo lo que viene: en Rust, muchas categorías enteras de bugs no es que sean "poco probables", es que **el programa no compila** si los tienes. Vamos a pasarnos buena parte de este repositorio aprendiendo a razonar como lo hace el compilador (ownership, borrowing, lifetimes) precisamente para poder aprovechar esa garantía.
+
+Esto es "zero-cost abstractions": las abstracciones de alto nivel que usas (iteradores, genéricos, closures...) compilan a código tan rápido como si lo hubieras escrito a mano en bajo nivel. No pagas en rendimiento por escribir código legible.
+
+## Para quién es Rust
+
+El libro identifica varios perfiles — merece la pena leerlos pensando en cuál te trae a ti a este repositorio:
+
+- **Equipos de desarrollo.** El compilador actúa de gatekeeper: rechaza compilar código con bugs sutiles (incluyendo bugs de concurrencia), así que el equipo puede centrarse en la lógica del programa en vez de perseguir bugs en code review. Rust también trae herramientas modernas de serie: `cargo` (gestor de dependencias y build tool), `rustfmt` (formato consistente) y un language server para autocompletado y errores inline.
+- **Estudiantes.** Gente aprendiendo conceptos de sistemas (cómo funciona la memoria, cómo funciona un SO). La comunidad de Rust tiene fama de ser especialmente receptiva con quien está aprendiendo — este libro es un ejemplo directo de ese esfuerzo.
+- **Empresas.** Cientos de empresas grandes y pequeñas usan Rust en producción: herramientas de línea de comandos, servicios web, DevOps, dispositivos embebidos, análisis y transcodificación de audio/vídeo, criptomonedas, bioinformática, motores de búsqueda, IoT, machine learning, e incluso partes importantes de Firefox.
+- **Desarrolladores de código abierto.** Gente que quiere contribuir al propio lenguaje, su comunidad, herramientas y librerías.
+- **Gente que valora velocidad y estabilidad.** Velocidad en dos sentidos: qué tan rápido corre el código Rust, y qué tan rápido te deja *escribir* programas con confianza — las comprobaciones del compilador dan la estabilidad necesaria para refactorizar sin miedo, algo que en código legacy sin esas garantías da pánico tocar.
+
+La ambición del lenguaje, tal cual la resume el libro: eliminar el trade-off histórico entre seguridad *y* productividad, velocidad *y* ergonomía.
+
+## Para quién es el libro (y por tanto, este repositorio)
+
+El libro asume que ya has programado en algún otro lenguaje, sin asumir cuál. No explica qué es programar ni cómo pensar algorítmicamente desde cero. Esto encaja con el objetivo de este repositorio: no es un curso de "primer lenguaje de programación", es la vía específica para llevar tu experiencia previa a Rust con el nivel de un ingeniero profesional.
+
+## Cómo está organizado el libro
+
+Hay dos tipos de capítulo:
+
+- **Capítulos de concepto** — explican un aspecto de Rust (la mayoría del libro).
+- **Capítulos de proyecto** — construimos un programa pequeño aplicando lo aprendido hasta el momento. Son los capítulos **2** (un juego de adivinar números), **12** (una reimplementación de `grep`) y **21** (un servidor web multihilo).
+
+El libro está pensado para leerse en orden: los capítulos posteriores dan por hecho conceptos de los anteriores. La única excusa oficial para saltarse algo es el Capítulo 2: si prefieres ver todos los detalles antes de mancharte las manos, el propio libro sugiere saltar directamente al Capítulo 3 y volver al 2 más tarde. Fuera de eso — y de los apéndices, que son material de referencia — vamos a seguir el orden capítulo a capítulo tal y como pediste, sin saltarnos ninguno. El índice completo, con el progreso marcado, está en el [`README`](../README.md#progreso).
+
+## Cómo vamos a trabajar en este repositorio
+
+Esto ya estaba definido en las instrucciones del proyecto, lo dejo explícito aquí para que quede trazado capítulo a capítulo:
+
+1. Explicación teórica del capítulo (como esta nota), en español, precisa y sin relleno.
+2. Uno o varios ejercicios prácticos por capítulo, ni de juguete ni sobredimensionados: resuelven algo real. Como *crates* de Cargo en `chapters/`.
+3. Code review estricto de lo que escribas: manejo de errores, uso de memoria, diseño de API, `clippy`/`rustfmt` limpios.
+4. Nada llega a `main` con errores, warnings, o tests en rojo — la CI de este repositorio lo hace cumplir automáticamente.
+5. Al terminar cada capítulo, se confirma contigo antes de pasar al siguiente.
+
+## Los errores del compilador son parte del método, no un fallo tuyo
+
+Un apunte del libro que vale la pena interiorizar desde ya: gran parte de aprender Rust es aprender a **leer los mensajes de error del compilador**, porque te guían hacia el código correcto. El libro va a enseñarte deliberadamente ejemplos que no compilan, junto con el error exacto que verías, y usa un personaje — Ferris, la mascota cangrejo de Rust — para marcar en el texto original (en inglés) cuándo un fragmento de código no compila, cuándo hace panic, o cuándo simplemente no hace lo que parece que debería hacer. Cuando lleguemos a fragmentos así en los ejercicios, no es que algo vaya mal: es la forma en que el libro (y el compilador) enseñan.
+
+## Antes de pasar al Capítulo 1
+
+Sin código todavía, pero merece la pena que puedas responder esto con tus propias palabras — es la brújula del resto del repositorio:
+
+- ¿Qué garantiza Rust en tiempo de compilación que un lenguaje con recolector de basura no puede garantizar?
+- ¿Qué perfil de los que describe el libro (equipos grandes, estudiante, empresa, código abierto, velocidad/estabilidad) es el que más te trae a ti a Rust, concretamente pensando en tu objetivo de trabajar como Rust Engineer?
+
+## Qué sigue
+
+Capítulo 1 — *Getting Started*: instalar Rust (`rustup`), escribir el primer "Hello, world!" compilando a mano con `rustc`, y luego hacer lo mismo con Cargo — el gestor de paquetes y build tool que vamos a usar durante todo el repositorio. Ahí empieza el primer *crate* dentro de `chapters/` y, con él, el workspace de Cargo y la CI entran en juego de verdad.
+
+Dime cuándo quieres que avancemos.
