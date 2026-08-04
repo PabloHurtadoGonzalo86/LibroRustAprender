@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-Términos de Rust que ya han aparecido en las notas de este repositorio, agrupados en conceptos del lenguaje y herramientas del proyecto. Esta lista crecerá según avancen los capítulos — nada aquí se explica con más detalle del que ya se ha dado en las notas correspondientes.
+Términos de Rust que ya han aparecido en las páginas de teoría de este repositorio ([Capítulos del libro](/LibroRustAprender/capitulos/)), agrupados en conceptos del lenguaje y herramientas del proyecto. Esta lista crecerá según avancen los capítulos — nada aquí se explica con más detalle del que ya se ha dado en el capítulo correspondiente.
 
 ## Conceptos de Rust
 

@@ -23,7 +23,7 @@ Las explicaciones y la documentación de este repositorio están en **español**
 LibroRustAprender/
 ├── .github/
 │   ├── workflows/        # CI, despliegue del sitio, y la integración de Claude Code
-│   └── CODEOWNERS        # Exige revisión de Pablo en cualquier PR (incluidas las de @claude)
+│   └── CODEOWNERS        # Pensado para exigir revisión de Pablo en cada PR — pendiente de activar la protección de rama en GitHub
 ├── docs-site/            # Sitio Astro + Starlight: teoría de cada capítulo, método y referencia
 │   └── src/content/docs/
 │       ├── capitulos/    # Teoría de cada capítulo, en español (ch00-introduccion.md, ch01-..., ...)
@@ -88,7 +88,7 @@ Estos son exactamente los comandos que ejecuta la CI en cada push/PR que toque a
 - **CI** ([`ci.yml`](./.github/workflows/ci.yml)): valida formato, lint y tests en cada cambio de código.
 - **Despliegue del sitio** ([`docs-deploy.yml`](./.github/workflows/docs-deploy.yml)): construye y publica `docs-site/` en GitHub Pages en cada cambio dentro de esa carpeta.
 - **Claude Code Action** ([`claude.yml`](./.github/workflows/claude.yml)): mencionando `@claude` en un *issue* o comentario de *pull request* de este repositorio, Claude puede analizar el código, explicar conceptos o revisar una PR, autenticándose con el secret `CLAUDE_CODE_OAUTH_TOKEN` ya configurado en este repositorio (Settings → Secrets and variables → Actions). Requiere tener [la app de GitHub de Claude](https://github.com/apps/claude) instalada sobre este repositorio.
-- **[`CLAUDE.md`](./CLAUDE.md)**: Claude Code lo carga automáticamente al empezar a trabajar en este repositorio, tanto en sesión interactiva como a través de `@claude`. Ahí vive la regla no negociable de que el código de los ejercicios lo escribe siempre Pablo, nunca Claude — con [`.github/CODEOWNERS`](./.github/CODEOWNERS) como respaldo técnico (exige la revisión de Pablo en cualquier PR, incluidas las que abra el propio bot).
+- **[`CLAUDE.md`](./CLAUDE.md)**: Claude Code lo carga automáticamente al empezar a trabajar en este repositorio, tanto en sesión interactiva como a través de `@claude`. Ahí vive la regla no negociable de que el código de los ejercicios lo escribe siempre Pablo, nunca Claude — con [`.github/CODEOWNERS`](./.github/CODEOWNERS) como respaldo pensado para exigir la revisión de Pablo en cualquier PR, incluidas las que abra el propio bot. Ese respaldo todavía no está activo técnicamente: un `CODEOWNERS` por sí solo no bloquea nada hasta que, además, se activa en `Settings → Branches` una protección de rama en `main` (ver el detalle en `CLAUDE.md`, sección "Defensa en profundidad") — paso manual pendiente, solo lo puede hacer Pablo.
 
 ## Herramientas y ecosistema
 

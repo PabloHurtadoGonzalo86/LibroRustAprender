@@ -1,4 +1,5 @@
-# CODEOWNERS — exige la revisión de Pablo antes de fusionar cualquier PR.
+# CODEOWNERS — pensado para exigir la revisión de Pablo antes de fusionar
+# cualquier PR (ver el matiz importante más abajo: por sí solo no lo hace).
 #
 # Esto es la mitad "archivo" de una defensa en profundidad para la regla
 # de CLAUDE.md de que Pablo es siempre quien implementa el código de los
