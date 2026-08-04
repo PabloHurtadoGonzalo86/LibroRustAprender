@@ -50,7 +50,7 @@ Basado en la tabla de contenidos oficial del libro ([`SUMMARY.md`](https://githu
 - [ ] Ch 14. More about Cargo and Crates.io
 - [ ] Ch 15. Smart Pointers
 - [ ] Ch 16. Fearless Concurrency
-- [ ] Ch 17. Fundamentals of Asynchronous Programming
+- [ ] Ch 17. Fundamentals of Asynchronous Programming: Async, Await, Futures, and Streams
 - [ ] Ch 18. Object Oriented Programming Features
 - [ ] Ch 19. Patterns and Matching
 - [ ] Ch 20. Advanced Features

@@ -1,9 +1,12 @@
 name: Claude Code
 
-# Copiado del ejemplo oficial de anthropics/claude-code-action (examples/claude.yml),
-# con el único cambio de usar claude_code_oauth_token en vez de anthropic_api_key,
-# porque este repositorio se autentica con el secret CLAUDE_CODE_OAUTH_TOKEN
-# (token de una suscripción de Claude), no con una API key de facturación por uso.
+# Adaptado del ejemplo oficial de anthropics/claude-code-action (examples/claude.yml).
+# El disparador (`if:`), los permisos y los pasos son idénticos al ejemplo oficial.
+# Cambios respecto al original: se usa claude_code_oauth_token en vez de
+# anthropic_api_key, porque este repositorio se autentica con el secret
+# CLAUDE_CODE_OAUTH_TOKEN (token de una suscripción de Claude) en lugar de una
+# API key de facturación por uso; y los ejemplos comentados de claude_args se
+# han adaptado al contexto de este repo (comandos de cargo en vez de npm).
 # Requiere tener instalada la GitHub App de Claude sobre este repositorio:
 # https://github.com/apps/claude
 
