@@ -31,6 +31,13 @@ export default defineConfig({
       },
       lastUpdated: true,
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
+      // Starlight busca por defecto una página docs/404 y, si no la
+      // encuentra (como aquí, donde ese contenido vive en
+      // src/pages/404.astro en su lugar), emite un aviso real en cada
+      // build. disable404Route desactiva esa búsqueda para usar en su
+      // lugar la página 404 propia de Astro/Starlight en src/pages/404.astro.
+      // Referencia oficial: https://starlight.astro.build/reference/configuration/#disable404route
+      disable404Route: true,
       // Un grupo por sección, en el orden fijado para el sitio. Los items de
       // cada grupo se autogeneran a partir de los archivos de su carpeta para
       // no tener que tocar este archivo cada vez que se añade una página

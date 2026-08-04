@@ -29,7 +29,7 @@ La disciplina de checkpoints y de especificación en Gherkin de este repositorio
 | | `TemplateSSDUncleBob` (harness original) | `LibroRustAprender` (este repositorio) |
 | --- | --- | --- |
 | Quién implementa | Un subagente de IA, de forma autónoma | Pablo, siempre |
-| Puerta humana | Antes de implementar, sobre el contrato Gherkin | Antes de implementar (aprobar el Gherkin) y después (code review de Claude) |
+| Puerta humana | Antes de implementar, sobre el contrato Gherkin | Antes de implementar (aprobar el Gherkin) — la única puerta humana. Después, review de Claude: no es una segunda aprobación humana |
 | Verificación | Tests y prueba de mutación automatizada | Tests, `clippy`/`rustfmt`, y code review humano-asistido |
 | Backlog | `feature_list.json` máquina-legible | Tabla de progreso en `README.md` y `progress/current.md` |
 

@@ -54,7 +54,10 @@ violación de esta regla, no una excepción válida — hay que revertirlo de
 inmediato y tratarlo como un bug del proceso, aunque el propio Pablo lo
 haya pedido explícitamente en el momento.
 
-**Defensa en profundidad (por qué esto no depende solo de este archivo):**
+### Defensa en profundidad
+
+(Por qué esto no depende solo de este archivo.)
+
 `.github/workflows/claude.yml` concede a `anthropics/claude-code-action`
 permisos `contents: write` y `pull-requests: write`, así que a nivel de
 infraestructura el bot `@claude` sí puede técnicamente hacer push de código.
@@ -173,7 +176,7 @@ error del compilador que no se ha verificado.
 | `docs-site/`                                 | Sitio Starlight que publica `capitulos/`, `metodo/`, `memoria/` y `referencia/` — canónico para todo salvo `CHECKPOINTS.md` | Al mantener el sitio publicado |
 | `.github/workflows/ci.yml`                   | CI: fmt + clippy + build + test                                     | Para entender qué exige la CI           |
 | `.github/workflows/claude.yml`               | Disparador del bot `@claude`                                         | Para entender cómo se invoca Claude     |
-| `.github/CODEOWNERS`                         | Exige revisión de Pablo en cualquier PR (incluidas las de `@claude`) | Para entender la defensa en profundidad del límite de Claude |
+| `.github/CODEOWNERS`                         | Pensado para exigir revisión de Pablo en cualquier PR (incluidas las de `@claude`) — no bloquea nada por sí solo, ver "Defensa en profundidad" | Para entender la defensa en profundidad del límite de Claude |
 
 ## Por qué no hay un `AGENTS.md` separado
 

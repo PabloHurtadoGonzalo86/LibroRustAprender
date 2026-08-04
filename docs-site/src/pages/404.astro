@@ -1,0 +1,30 @@
+---
+// Página 404 personalizada de este sitio.
+//
+// Starlight, por defecto, busca una entrada docs/404 (es decir,
+// src/content/docs/404.md) para usarla como página de error; si no la
+// encuentra —como aquí, donde se ha optado por esta página en
+// src/pages/404.astro en su lugar— emite un aviso real en cada build
+// ("Entry docs → 404 was not found."). astro.config.mjs desactiva esa
+// búsqueda con `disable404Route: true` para que esta página, siguiendo la
+// convención nativa de Astro (src/pages/404.astro compila a /404.html), sea
+// la única fuente de la página de error.
+//
+// Referencia oficial:
+// https://starlight.astro.build/guides/pages/#custom-pages
+// https://starlight.astro.build/reference/configuration/#disable404route
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+
+const frontmatter = {
+  title: 'Página no encontrada',
+  description: 'La página que buscas no existe o se ha movido.',
+};
+---
+
+<StarlightPage frontmatter={frontmatter}>
+	<p>La página que buscas no existe o se ha movido.</p>
+	<p>
+		Puedes volver al <a href="/LibroRustAprender/">inicio</a> o consultar el
+		índice de <a href="/LibroRustAprender/capitulos/">capítulos del libro</a>.
+	</p>
+</StarlightPage>
