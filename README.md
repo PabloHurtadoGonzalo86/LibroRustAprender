@@ -8,10 +8,12 @@ Cada capítulo se documenta y se resuelve siguiendo el mismo estándar que se pe
 
 Este repositorio (y el trabajo dentro de él) sigue estas reglas, capítulo a capítulo:
 
-1. **Explicación teórica** — resumen claro y técnicamente preciso de los conceptos del capítulo (ownership, borrowing, lifetimes, seguridad de memoria, abstracciones de coste cero...), explicando el *porqué* de las reglas de Rust, no solo el *qué*. Vive en [`notes/`](./notes).
-2. **Ejercicio(s) práctico(s)** — uno o varios proyectos/ejercicios proporcionales al nivel del capítulo, que resuelven un problema real o simulan un caso de uso técnico, no ejercicios de juguete. Viven en [`chapters/`](./chapters), como *crates* independientes dentro de un Cargo workspace.
+1. **Explicación teórica** — resumen claro y técnicamente preciso de los conceptos del capítulo (ownership, borrowing, lifetimes, seguridad de memoria, abstracciones de coste cero...), explicando el *porqué* de las reglas de Rust, no solo el *qué*. Vive en el sitio de documentación [`docs-site/`](./docs-site) (publicado en <https://pablohurtadogonzalo86.github.io/LibroRustAprender/>).
+2. **Ejercicio(s) práctico(s)** — uno o varios proyectos/ejercicios proporcionales al nivel del capítulo, que resuelven un problema real o simulan un caso de uso técnico, no ejercicios de juguete. Viven en [`chapters/`](./chapters), como *crates* independientes dentro de un Cargo workspace, con su especificación de aceptación en Gherkin.
 3. **Code review estricto** — cada ejercicio se revisa con el estándar de una empresa de primer nivel: manejo de errores, eficiencia de memoria, diseño de API, paso por referencia vs. propiedad, y limpieza de `clippy`/`rustfmt`.
 4. **Cero fallos, cero errores, cero warnings** — antes de cualquier commit a `main`, el workspace completo debe compilar, pasar sus tests y pasar `clippy`/`rustfmt` sin advertencias. La CI de GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) lo aplica automáticamente en cada push y pull request que toque código Rust.
+
+El criterio objetivo y verificable de cada uno de estos cuatro pasos —qué tiene que ser cierto para dar un capítulo por cerrado— vive en [`CHECKPOINTS.md`](./CHECKPOINTS.md). La regla más importante de todas, que Pablo es siempre quien escribe el código de los ejercicios y Claude nunca lo hace por él, está detallada en [`CLAUDE.md`](./CLAUDE.md) y en la página [Los límites de Claude](https://pablohurtadogonzalo86.github.io/LibroRustAprender/metodo/limites/) del sitio.
 
 Las explicaciones y la documentación de este repositorio están en **español**. El código, los comentarios dentro del código y la documentación interna (doc comments) están en **inglés**, como estándar de la industria.
 
@@ -19,9 +21,20 @@ Las explicaciones y la documentación de este repositorio están en **español**
 
 ```
 LibroRustAprender/
-├── .github/workflows/    # CI (fmt + clippy + build + test) y la integración de Claude Code
-├── notes/                # Teoría de cada capítulo, en español (ch00-introduction.md, ch01-..., ...)
+├── .github/
+│   ├── workflows/        # CI, despliegue del sitio, y la integración de Claude Code
+│   └── CODEOWNERS        # Exige revisión de Pablo en cualquier PR (incluidas las de @claude)
+├── docs-site/            # Sitio Astro + Starlight: teoría de cada capítulo, método y referencia
+│   └── src/content/docs/
+│       ├── capitulos/    # Teoría de cada capítulo, en español (ch00-introduccion.md, ch01-..., ...)
+│       ├── metodo/       # Qué es este método, checkpoints, y los límites de Claude
+│       ├── memoria/      # Presentación del sistema de memoria de patrones
+│       └── referencia/   # Glosario y enlaces oficiales
 ├── chapters/             # Un crate de Cargo por capítulo con ejercicios de código (workspace)
+├── memoria/              # Memoria local de patrones de Rust reutilizables (fuente canónica)
+├── progress/             # current.md (capítulo en curso) y history.md (bitácora)
+├── CHECKPOINTS.md        # Checklist canónica de cierre de capítulo (C1–C7)
+├── CLAUDE.md             # Instrucciones de proyecto que Claude Code carga automáticamente
 ├── LICENSE-MIT
 ├── LICENSE-APACHE
 └── README.md
@@ -73,7 +86,9 @@ Estos son exactamente los comandos que ejecuta la CI en cada push/PR que toque a
 ## Integración con Claude
 
 - **CI** ([`ci.yml`](./.github/workflows/ci.yml)): valida formato, lint y tests en cada cambio de código.
-- **Claude Code Action** ([`claude.yml`](./.github/workflows/claude.yml)): mencionando `@claude` en un *issue* o comentario de *pull request* de este repositorio, Claude puede analizar el código, proponer cambios o revisar una PR, autenticándose con el secret `CLAUDE_CODE_OAUTH_TOKEN` ya configurado en este repositorio (Settings → Secrets and variables → Actions). Requiere tener [la app de GitHub de Claude](https://github.com/apps/claude) instalada sobre este repositorio.
+- **Despliegue del sitio** ([`docs-deploy.yml`](./.github/workflows/docs-deploy.yml)): construye y publica `docs-site/` en GitHub Pages en cada cambio dentro de esa carpeta.
+- **Claude Code Action** ([`claude.yml`](./.github/workflows/claude.yml)): mencionando `@claude` en un *issue* o comentario de *pull request* de este repositorio, Claude puede analizar el código, explicar conceptos o revisar una PR, autenticándose con el secret `CLAUDE_CODE_OAUTH_TOKEN` ya configurado en este repositorio (Settings → Secrets and variables → Actions). Requiere tener [la app de GitHub de Claude](https://github.com/apps/claude) instalada sobre este repositorio.
+- **[`CLAUDE.md`](./CLAUDE.md)**: Claude Code lo carga automáticamente al empezar a trabajar en este repositorio, tanto en sesión interactiva como a través de `@claude`. Ahí vive la regla no negociable de que el código de los ejercicios lo escribe siempre Pablo, nunca Claude — con [`.github/CODEOWNERS`](./.github/CODEOWNERS) como respaldo técnico (exige la revisión de Pablo en cualquier PR, incluidas las que abra el propio bot).
 
 ## Herramientas y ecosistema
 

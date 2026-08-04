@@ -20,3 +20,8 @@ rustc-ice-*.txt
 .vscode/
 *.swp
 .DS_Store
+
+# Node / Astro (docs-site/, el sitio de documentación Starlight)
+node_modules/
+docs-site/dist/
+docs-site/.astro/

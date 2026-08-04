@@ -1,4 +1,9 @@
-# Capítulo 0 — Introducción
+---
+title: Capítulo 0 — Introducción
+description: "Teoría del Capítulo 0 — Introducción: qué problema resuelve Rust, para quién es el lenguaje y el libro, y cómo se trabaja cada capítulo de este repositorio."
+sidebar:
+  order: 2
+---
 
 > Fuente oficial: [doc.rust-lang.org/book/ch00-00-introduction.html](https://doc.rust-lang.org/book/ch00-00-introduction.html) · texto verificado directamente contra el repositorio [rust-lang/book](https://github.com/rust-lang/book) antes de escribir esta nota, para no inventar ni un detalle.
 
@@ -35,7 +40,7 @@ Hay dos tipos de capítulo:
 - **Capítulos de concepto** — explican un aspecto de Rust (la mayoría del libro).
 - **Capítulos de proyecto** — construimos un programa pequeño aplicando lo aprendido hasta el momento. Son los capítulos **2** (un juego de adivinar números), **12** (una reimplementación de `grep`) y **21** (un servidor web multihilo).
 
-El libro está pensado para leerse en orden — los capítulos posteriores dan por hecho conceptos de los anteriores — pero es explícito en que no es obligatorio: literalmente dice que no hay una forma incorrecta de leerlo, que si quieres saltar adelante puedes hacerlo, aunque quizá tengas que volver atrás si te pierdes con algún concepto. La única sugerencia *estructurada* que hace es sobre el Capítulo 2: si prefieres ver todos los detalles antes de mancharte las manos, sugiere saltar directamente al Capítulo 3 y volver al 2 más tarde. Nosotros, en cualquier caso, vamos a seguir el orden capítulo a capítulo tal y como pediste, sin saltarnos ninguno — no porque el libro lo exija, sino porque así lo define la metodología de este repositorio. El índice completo, con el progreso marcado, está en el [`README`](../README.md#progreso).
+El libro está pensado para leerse en orden — los capítulos posteriores dan por hecho conceptos de los anteriores — pero es explícito en que no es obligatorio: literalmente dice que no hay una forma incorrecta de leerlo, que si quieres saltar adelante puedes hacerlo, aunque quizá tengas que volver atrás si te pierdes con algún concepto. La única sugerencia *estructurada* que hace es sobre el Capítulo 2: si prefieres ver todos los detalles antes de mancharte las manos, sugiere saltar directamente al Capítulo 3 y volver al 2 más tarde. Nosotros, en cualquier caso, vamos a seguir el orden capítulo a capítulo tal y como pediste, sin saltarnos ninguno — no porque el libro lo exija, sino porque así lo define la metodología de este repositorio. El índice completo, con el progreso marcado, está en el [`README`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/blob/main/README.md#progreso).
 
 ## Cómo vamos a trabajar en este repositorio
 

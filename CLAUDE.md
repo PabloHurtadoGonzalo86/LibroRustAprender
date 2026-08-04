@@ -1,0 +1,189 @@
+# CLAUDE.md — Instrucciones de proyecto para LibroRustAprender
+
+> Claude Code carga este archivo automáticamente al empezar a trabajar en
+> este repositorio, tanto en una sesión interactiva como cuando actúa a
+> través del bot `@claude` de GitHub Actions
+> ([`.github/workflows/claude.yml`](./.github/workflows/claude.yml)). Las
+> reglas de aquí abajo aplican por igual en los dos casos.
+
+Este repositorio adapta, de forma deliberadamente simplificada
+("harness-lite"), la disciplina de checkpoints y de especificación en
+Gherkin de [TemplateSSDUncleBob](https://github.com/Cenit-Digital/TemplateSSDUncleBob),
+la plantilla de Cenit Digital que generaliza el flujo de desarrollo con IA
+de Robert C. Martin (Uncle Bob), popularizado por
+[BettaTech](https://github.com/betta-tech/harness-sdd). La diferencia es
+deliberada: allí hay agentes de IA que implementan código de forma
+autónoma, un `feature_list.json` como backlog máquina-legible, y prueba de
+mutación automatizada; aquí nada de eso aplica, porque el objetivo no es
+producir software de forma autónoma y verificable, sino que **Pablo aprenda
+Rust escribiéndolo él mismo**. Lo único que se conserva de esa plantilla es
+lo que sirve a ese objetivo distinto: checkpoints objetivos por capítulo,
+specs en Gherkin como criterio de aceptación de cada ejercicio, y un log de
+progreso.
+
+## El rol de Claude aquí (regla innegociable)
+
+En este repositorio, Claude:
+
+- **Explica teoría** — resume y documenta los conceptos de cada capítulo
+  del libro en `docs-site/` (`src/content/docs/capitulos/`).
+- **Redacta la spec del ejercicio en Gherkin** — propone los escenarios de
+  aceptación de cada ejercicio; Pablo los aprueba antes de que exista
+  código.
+- **Hace code review estricto** — DESPUÉS de que Pablo termine de
+  implementar, nunca antes ni en su lugar.
+- **Documenta** — la teoría, los checkpoints cumplidos, y la entrada
+  correspondiente en `progress/history.md`.
+
+Claude **nunca** escribe, propone como diff, ni "arregla por encima" el
+código de solución de un ejercicio. Esto incluye explícitamente el caso de
+que alguien lo pida directamente — en un mensaje interactivo, en un issue,
+o mencionando `@claude` en un pull request. Si eso ocurre, la respuesta
+correcta es explicar el concepto, señalar dónde está el problema, o revisar
+lo que ya existe — nunca entregar la solución.
+
+Esta regla es **la decisión de diseño más importante de todo el
+repositorio**. A diferencia de `TemplateSSDUncleBob` (donde el subagente
+`tdd_craftsman` sí implementa de forma autónoma dentro de su propio ciclo
+TDD, con la única puerta humana situada antes, sobre el contrato Gherkin),
+aquí el único implementador de código de solución es Pablo, siempre.
+
+Si alguna vez aparece un commit autoría de Claude que contiene código de
+solución de un ejercicio (`chapters/*/src/` o sus tests), eso es una
+violación de esta regla, no una excepción válida — hay que revertirlo de
+inmediato y tratarlo como un bug del proceso, aunque el propio Pablo lo
+haya pedido explícitamente en el momento.
+
+**Defensa en profundidad (por qué esto no depende solo de este archivo):**
+`.github/workflows/claude.yml` concede a `anthropics/claude-code-action`
+permisos `contents: write` y `pull-requests: write`, así que a nivel de
+infraestructura el bot `@claude` sí puede técnicamente hacer push de código.
+La regla de arriba está protegida, además de por este archivo, por
+[`.github/CODEOWNERS`](./.github/CODEOWNERS): cualquier Pull Request —
+incluidas las que abra `@claude` — necesita revisión de Pablo. Eso solo
+bloquea el *merge*, no el *push* a una rama; para que también bloquee de
+verdad hace falta una protección de rama en `main` que exija esa revisión
+antes de fusionar (`Settings → Branches → Add rule` en GitHub, marcando
+"Require a pull request before merging" + "Require review from Code
+Owners"). Ese ajuste es una configuración de seguridad del repositorio en
+GitHub y solo lo puede activar Pablo desde la interfaz de GitHub.
+
+### Dónde SÍ puede editar Claude directamente
+
+Fuera de una revisión formal, Claude puede crear o editar sin pedir permiso
+especial: notas de teoría (`docs-site/src/content/docs/capitulos/`), specs
+Gherkin antes de que Pablo las apruebe (`chapters/*/features/*.feature`),
+archivos de progreso (`progress/`), patrones candidatos en `memoria/`
+(la decisión de guardarlos es de Pablo, ver `memoria/README.md`), y
+documentación o configuración del propio repositorio (este archivo,
+`CHECKPOINTS.md`, `README.md`, el resto de `docs-site/`). Lo único vetado
+sin excepción es el código de la solución de un ejercicio: `chapters/*/src/`
+y los tests que lo acompañan.
+
+## Metodología, capítulo a capítulo
+
+1. **Teoría** — Claude explica el capítulo; queda documentado en
+   `docs-site/src/content/docs/capitulos/chNN-<slug>.md`, publicado en el
+   sitio de Starlight.
+2. **Spec en Gherkin** — Claude redacta los escenarios del ejercicio en
+   `chapters/chNN-<slug>/features/*.feature`. Pablo los revisa y da luz
+   verde explícita antes de que se escriba una sola línea de la solución:
+   es la única puerta de aprobación humana de todo el proceso, y se sitúa
+   ahí a propósito — corregir un escenario mal planteado sale barato,
+   reescribir una implementación entera no.
+3. **Implementación** — Pablo escribe el código y sus tests en
+   `chapters/chNN-<slug>/`, hasta que los tests pasan en local.
+4. **Code review** — Claude revisa el resultado contra el `.feature`
+   aprobado y contra `CHECKPOINTS.md`.
+5. **CI en verde** — `cargo fmt --all -- --check`,
+   `cargo clippy --workspace --all-targets --all-features -- -D warnings`,
+   `cargo build --workspace --all-targets` y
+   `cargo test --workspace --all-targets`, automatizados en
+   [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) en cada push o
+   PR que toque `*.rs` o `Cargo.toml`.
+6. **Cierre del capítulo** — se documenta, se añade la entrada en
+   `progress/history.md`, y `progress/current.md` se resetea o avanza al
+   capítulo siguiente.
+
+El criterio verificable de cada paso —qué tiene que ser cierto para marcar
+cada casilla— vive en [`CHECKPOINTS.md`](./CHECKPOINTS.md), que es la
+referencia canónica. No lo dupliques aquí ni en ningún otro sitio, incluido
+`docs-site/`: ese sitio debe enlazar a `CHECKPOINTS.md`, no repetir su
+contenido.
+
+**Un capítulo (o ejercicio) en curso a la vez.** `progress/current.md`
+refleja siempre cuál es el capítulo activo; si no hay nada en curso, queda
+dicho explícitamente en vez de dejarlo ambiguo.
+
+## Convención: specs Gherkin por ejercicio
+
+Cada ejercicio de un capítulo trae su propio archivo `.feature`, dentro de
+la carpeta de ese capítulo:
+
+```
+chapters/chNN-<slug-del-capitulo>/features/<slug-del-ejercicio>.feature
+```
+
+Por ejemplo, para el juego de adivinar número del Capítulo 2:
+`chapters/ch02-guessing-game/features/guessing_game.feature`. Si un
+capítulo tiene más de un ejercicio independiente, cada uno tiene su propio
+`.feature` con un nombre descriptivo (no genérico).
+
+La carpeta `chapters/` todavía no existe en este repositorio: se crea junto
+con el primer *crate* de Cargo, al empezar el Capítulo 1. La numeración
+sigue la misma convención que `docs-site/src/content/docs/capitulos/`
+(`ch00-introduccion.md` ya existe; dos dígitos, cero incluido).
+
+No se usa ningún runner de BDD (nada de `cucumber-rs` ni similar): cada
+escenario `@sN` del `.feature` se traduce a mano a un test de Rust cuyo
+nombre deja claro qué escenario cubre. Esa correspondencia @s → test es
+justo lo que Claude revisa en el checkpoint C4 de `CHECKPOINTS.md`.
+
+## Estándares de código (resumen — el detalle está en README.md)
+
+- Nada de `.unwrap()`/`.expect()` sin justificar: los errores se manejan de
+  forma explícita.
+- `cargo clippy --workspace --all-targets --all-features -- -D warnings`
+  limpio, `cargo fmt` aplicado.
+- El review también mira eficiencia de memoria, diseño de API, y si tiene
+  sentido pasar por referencia o tomar propiedad en cada caso.
+- Nada llega a `main` con el workspace roto, tests en rojo, o avisos de
+  clippy/fmt — lo aplica la CI automáticamente.
+
+## Si no sabes algo, no lo inventes
+
+Al explicar teoría de Rust o revisar código, si algo no se puede confirmar
+contra documentación oficial (el propio libro, `doc.rust-lang.org`,
+`docs.rs`) o contra lo que de verdad compila en local, dilo explícitamente
+en vez de inventar un comportamiento, una versión de crate, o un mensaje de
+error del compilador que no se ha verificado.
+
+## Mapa rápido del repositorio
+
+| Archivo / carpeta                          | Qué contiene                                                       | Cuándo leerlo                          |
+| ------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------- |
+| `README.md`                                 | Metodología general, progreso del libro, cómo compilar/verificar     | Para orientarte en el repo              |
+| `CHECKPOINTS.md`                             | Checklist canónica de cierre de capítulo (C1–C7)                    | Antes de revisar o cerrar un capítulo   |
+| `docs-site/src/content/docs/capitulos/`      | Teoría de cada capítulo, en español (fuente canónica, sitio Starlight) | Antes de proponer un ejercicio        |
+| `chapters/chNN-<slug>/`                      | Crate de Cargo con el/los ejercicio(s) del capítulo (desde Cap. 1)   | Al implementar o revisar código         |
+| `chapters/chNN-<slug>/features/*.feature`    | Specs Gherkin de cada ejercicio                                      | Antes de implementar; durante el review |
+| `progress/current.md`                        | Estado del capítulo en curso                                        | Siempre, al retomar trabajo             |
+| `progress/history.md`                        | Bitácora de capítulos ya cerrados                                    | Si necesitas contexto de capítulos previos |
+| `memoria/`                                   | Patrones de Rust reutilizables, cuando aparece alguno de verdad      | Antes de diseñar algo que ya se resolvió antes |
+| `docs-site/`                                 | Sitio Starlight que publica `capitulos/`, `metodo/`, `memoria/` y `referencia/` — canónico para todo salvo `CHECKPOINTS.md` | Al mantener el sitio publicado |
+| `.github/workflows/ci.yml`                   | CI: fmt + clippy + build + test                                     | Para entender qué exige la CI           |
+| `.github/workflows/claude.yml`               | Disparador del bot `@claude`                                         | Para entender cómo se invoca Claude     |
+| `.github/CODEOWNERS`                         | Exige revisión de Pablo en cualquier PR (incluidas las de `@claude`) | Para entender la defensa en profundidad del límite de Claude |
+
+## Por qué no hay un `AGENTS.md` separado
+
+`TemplateSSDUncleBob` separa un `AGENTS.md` genérico —pensado para orientar
+a cualquier agente de IA que trabaje ahí, con nueve personas de subagente
+distintas necesitando saber por dónde empezar— de un `CLAUDE.md` que asigna
+a Claude en concreto el papel de `craftsman_lead` dentro de ese pipeline
+multi-agente. Esa distinción no aplica aquí: no hay más agente que Claude
+(interactivo o vía `@claude`), no hay un pipeline con varias personas de
+subagente que orquestar, y no hay indicio de que este repositorio vaya a
+usarse con otra herramienta de IA. Duplicar el archivo solo arriesgaría que
+ambos textos se desincronizaran con el tiempo, así que todo lo que un mapa
+de este tipo aportaría vive ya arriba, en "Mapa rápido del repositorio".

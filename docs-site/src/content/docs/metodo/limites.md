@@ -1,0 +1,38 @@
+---
+title: Los límites de Claude
+description: "La frontera entre lo que Claude hace y lo que nunca hace en este repositorio: Pablo implementa, Claude revisa."
+sidebar:
+  order: 4
+---
+
+En `LibroRustAprender`, el código de la solución de cada ejercicio lo escribe siempre Pablo. Nunca Claude. Esta es la decisión de diseño más importante de todo el repositorio, y esta página existe para que quede dicha sin ningún margen de ambigüedad.
+
+## Qué hace Claude aquí
+
+- **Explica teoría.** Cada capítulo del libro se resume y documenta en español, con precisión técnica, antes de tocar ningún ejercicio.
+- **Redacta la spec de cada ejercicio en Gherkin.** Propone los escenarios de aceptación; Pablo tiene que aprobarlos explícitamente antes de que exista una sola línea de código de la solución.
+- **Hace code review estricto.** Pero solo DESPUÉS de que Pablo termine de implementar — nunca antes, y nunca en su lugar.
+- **Documenta.** La teoría, los checkpoints cumplidos, el histórico de progreso, y este propio sitio.
+
+## Qué no hace Claude, nunca
+
+Claude no escribe, no propone como diff y no "arregla por encima" el código de la solución de un ejercicio. Esto aplica igual si se le pide de forma directa — en una conversación interactiva, en un issue de GitHub, o mencionando `@claude` en un pull request de este repositorio. La respuesta correcta en esos casos es explicar el concepto o señalar dónde está el problema, nunca entregar la solución ya escrita.
+
+## Por qué existe esta frontera
+
+El objetivo de `LibroRustAprender` no es producir ejercicios terminados lo más rápido posible: es que Pablo llegue a poder trabajar como Rust Engineer de forma profesional. Ese objetivo se consigue practicando — luchando con el borrow checker, leyendo un error del compilador hasta entenderlo, decidiendo una firma de función y viviendo con las consecuencias de esa decisión. Un agente que implementara los ejercicios de forma autónoma completaría el repositorio más rápido, pero eliminaría precisamente la parte del proceso que produce el aprendizaje. El code review de Claude, además, solo tiene sentido si hay algo que Pablo escribió de verdad para revisar.
+
+## En contraste con el harness original
+
+La disciplina de checkpoints y de especificación en Gherkin de este repositorio está adaptada de [`TemplateSSDUncleBob`](https://github.com/Cenit-Digital/TemplateSSDUncleBob), la plantilla pública de [Cenit Digital](https://github.com/Cenit-Digital). Pero ese harness original está pensado para lo contrario de lo que se busca aquí: ahí, un subagente de IA (`tdd_craftsman`) implementa el código de forma autónoma dentro de su propio ciclo TDD, con la única puerta humana situada *antes*, sobre el contrato Gherkin — y todo el proceso se apoya además en un backlog máquina-legible (`feature_list.json`) y en prueba de mutación automatizada, porque está pensado para producir software verificado a la velocidad de varios agentes trabajando en paralelo.
+
+| | `TemplateSSDUncleBob` (harness original) | `LibroRustAprender` (este repositorio) |
+| --- | --- | --- |
+| Quién implementa | Un subagente de IA, de forma autónoma | Pablo, siempre |
+| Puerta humana | Antes de implementar, sobre el contrato Gherkin | Antes de implementar (aprobar el Gherkin) y después (code review de Claude) |
+| Verificación | Tests y prueba de mutación automatizada | Tests, `clippy`/`rustfmt`, y code review humano-asistido |
+| Backlog | `feature_list.json` máquina-legible | Tabla de progreso en `README.md` y `progress/current.md` |
+
+`LibroRustAprender` adopta la disciplina de specs, checkpoints y verificación de ese harness porque es una buena disciplina de ingeniería con independencia de quién escriba el código. Excluye, a propósito, toda la maquinaria de implementación autónoma — porque aquí el objetivo no es que el código se escriba solo, es que Pablo aprenda a escribirlo.
+
+La versión completa de esta regla — la que Claude Code carga automáticamente antes de trabajar en este repositorio, tanto en una sesión interactiva como a través del bot `@claude` — vive en [`CLAUDE.md`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/blob/main/CLAUDE.md), en la raíz del repositorio.

@@ -28,6 +28,12 @@ jobs:
       (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
       (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
     runs-on: ubuntu-latest
+    # contents:write y pull-requests:write le dan al bot capacidad técnica de
+    # hacer push de código. La regla de CLAUDE.md ("Claude nunca implementa
+    # la solución de un ejercicio") depende del prompt, no de estos permisos
+    # — el respaldo técnico es .github/CODEOWNERS + una protección de rama en
+    # `main` que Pablo debe activar manualmente en Settings → Branches (ver
+    # CLAUDE.md, sección "Defensa en profundidad").
     permissions:
       contents: write
       pull-requests: write

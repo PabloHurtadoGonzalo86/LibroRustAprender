@@ -1,0 +1,49 @@
+name: Deploy docs-site a GitHub Pages
+
+# Construye el sitio Astro Starlight de docs-site/ con la action oficial de
+# Astro y lo publica en GitHub Pages con la action oficial de Pages. Solo se
+# dispara con cambios dentro de docs-site/ (o de este propio workflow), para
+# no interferir con la CI de código Rust (ci.yml) ni desplegar sin necesidad.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs-site/**"
+      - ".github/workflows/docs-deploy.yml"
+  workflow_dispatch:
+
+# Permisos mínimos que requiere GitHub Pages para publicar vía Actions.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un solo despliegue de Pages a la vez; no cancelar uno ya en curso.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build (Astro Starlight)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Instalar, construir y subir el sitio
+        uses: withastro/action@v6
+        with:
+          # El proyecto Astro vive en docs-site/, no en la raíz del repositorio.
+          path: docs-site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy a GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

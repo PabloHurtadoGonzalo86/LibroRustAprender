@@ -1,0 +1,17 @@
+# CODEOWNERS — exige la revisión de Pablo antes de fusionar cualquier PR.
+#
+# Esto es la mitad "archivo" de una defensa en profundidad para la regla
+# de CLAUDE.md de que Pablo es siempre quien implementa el código de los
+# ejercicios, nunca Claude (ver CLAUDE.md, sección "El rol de Claude aquí").
+# Un CODEOWNERS por sí solo no bloquea nada: solo tiene efecto si además se
+# activa, en GitHub, "Settings → Branches → Add rule" sobre `main` con
+# "Require a pull request before merging" + "Require review from Code
+# Owners". Ese ajuste es una configuración de seguridad del repositorio y
+# lo tiene que activar Pablo manualmente desde la interfaz de GitHub.
+#
+# Con o sin esa protección de rama activada, este archivo ya deja constancia
+# explícita de quién tiene que revisar y aprobar cualquier cambio en este
+# repositorio — incluidos los que proponga el bot @claude vía
+# .github/workflows/claude.yml.
+
+* @PabloHurtadoGonzalo86
