@@ -74,10 +74,17 @@ siguiente.
 - [ ] `cargo fmt --all -- --check` pasa.
 - [ ] `cargo clippy --workspace --all-targets --all-features -- -D warnings`
       pasa sin avisos.
-- [ ] `cargo build --workspace --all-targets` y
-      `cargo test --workspace --all-targets` pasan.
+- [ ] `cargo build --workspace --all-targets`, `cargo test --workspace
+      --all-targets` y `cargo test --workspace` pasan. Los dos comandos de
+      test no son redundantes: `--all-targets` hace falta solo por los
+      *benches* y el conjunto por defecto solo por los doc-tests. La matriz
+      completa, verificada rompiendo un target de cada tipo, está comentada
+      en `.github/workflows/ci.yml`.
 - [ ] El workflow `.github/workflows/ci.yml` está en verde en el push o PR
-      que cierra el capítulo.
+      que cierra el capítulo — **y en verde de verdad**: hay que comprobar que
+      los jobs `fmt`, `clippy` y `build & test` se **ejecutaron**, no que
+      `detect-workspace` los omitió. Un run cuyos jobs de Rust aparecen como
+      *skipped* también concluye en "success" sin haber verificado nada.
 
 ## C7 — El capítulo se cerró bien
 

@@ -23,8 +23,52 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # El filtro de rutas de arriba también dispara la CI cuando cambia este propio
+  # archivo, y eso puede ocurrir (como ocurrió al abrir el Capítulo 1) cuando
+  # todavía no existe ningún Cargo.toml en el repositorio. En ese estado los tres
+  # jobs de abajo fallarían, no por un problema real del código sino por no
+  # encontrar manifiesto. Comprobado en local con cargo 1.97.1 en un directorio
+  # sin Cargo.toml:
+  #   cargo fmt --all -- --check   -> exit 1
+  #   cargo clippy --workspace ... -> exit 101  (could not find `Cargo.toml`)
+  #   cargo build --workspace ...  -> exit 101  (could not find `Cargo.toml`)
+  # Este job detecta ese caso para que los demás se OMITAN en vez de ponerse en
+  # rojo. En cuanto exista el Cargo.toml raíz del workspace, se ejecutan todos.
+  detect-workspace:
+    name: detectar workspace
+    runs-on: ubuntu-latest
+    outputs:
+      has-workspace: ${{ steps.check.outputs.has-workspace }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f Cargo.toml ]; then
+            echo "has-workspace=true" >> "$GITHUB_OUTPUT"
+            echo "Cargo.toml encontrado en la raíz: se ejecutan fmt, clippy, build y test."
+            exit 0
+          fi
+          # No hay manifiesto raíz. Antes de omitir nada hay que descartar el
+          # caso peligroso: que haya llegado un Cargo.toml de miembro SIN el de
+          # la raíz. Eso es justo el error que la metodología del repositorio
+          # prohíbe (el Cargo.toml raíz y el primer src/ entran en el mismo
+          # commit), y omitir los jobs lo convertiría en un verde silencioso
+          # que no ha verificado nada. Mejor fallar fuerte y explicarlo.
+          huerfanos="$(find . -name Cargo.toml -not -path './target/*' -not -path './node_modules/*' -not -path './.git/*')"
+          if [ -n "$huerfanos" ]; then
+            echo "::error::Hay Cargo.toml fuera de la raíz pero no en la raíz. El manifiesto raíz del workspace y el primer crate tienen que entrar en el mismo commit."
+            echo "$huerfanos"
+            exit 1
+          fi
+          echo "has-workspace=false" >> "$GITHUB_OUTPUT"
+          echo "Todavía no hay ningún Cargo.toml en el repositorio: se omiten los jobs de Rust."
+
   fmt:
     name: rustfmt
+    needs: detect-workspace
+    if: needs.detect-workspace.outputs.has-workspace == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -35,6 +79,8 @@ jobs:
 
   clippy:
     name: clippy
+    needs: detect-workspace
+    if: needs.detect-workspace.outputs.has-workspace == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -46,10 +92,28 @@ jobs:
 
   build-and-test:
     name: build & test
+    needs: detect-workspace
+    if: needs.detect-workspace.outputs.has-workspace == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --workspace --all-targets
+      # Hacen falta los DOS comandos de test, y no son redundantes. Matriz
+      # verificada en local (cargo 1.97.1) rompiendo a propósito un target de
+      # cada tipo y mirando el código de salida:
+      #
+      #   target roto     --all-targets      sin flags (conjunto por defecto)
+      #   -----------     -------------      --------------------------------
+      #   doc-test        0  (NO lo ve)      101 (lo caza)
+      #   example         101 (lo caza)      101 (lo caza)
+      #   bench           101 (lo caza)      0  (NO lo ve)
+      #
+      # Es decir: --all-targets hace falta SOLO por los benches, y el conjunto
+      # por defecto SOLO por los doc-tests. Los examples los cubren los dos.
+      # No se usa `--doc` porque falla con exit 101 ("no library targets found")
+      # mientras el workspace solo tenga crates binarios, que es el caso hasta
+      # que algún capítulo añada un src/lib.rs.
       - run: cargo test --workspace --all-targets
+      - run: cargo test --workspace

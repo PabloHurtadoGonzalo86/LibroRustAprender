@@ -30,7 +30,8 @@ LibroRustAprender/
 │       ├── metodo/       # Qué es este método, checkpoints, y los límites de Claude
 │       ├── memoria/      # Presentación del sistema de memoria de patrones
 │       └── referencia/   # Glosario y enlaces oficiales
-├── chapters/             # Un crate de Cargo por capítulo con ejercicios de código (workspace)
+├── chapters/             # Un crate de Cargo por capítulo con ejercicios de código (workspace).
+│                         # De momento solo contiene el .feature del Capítulo 1 — ver más abajo.
 ├── memoria/              # Memoria local de patrones de Rust reutilizables (fuente canónica)
 ├── progress/             # current.md (capítulo en curso) y history.md (bitácora)
 ├── CHECKPOINTS.md        # Checklist canónica de cierre de capítulo (C1–C7)
@@ -40,7 +41,7 @@ LibroRustAprender/
 └── README.md
 ```
 
-El primer capítulo con código (Capítulo 1 — *Getting Started*) añadirá el `Cargo.toml` raíz del workspace junto con el primer *crate* dentro de `chapters/`; hasta entonces no existe workspace de Cargo porque la Introducción del libro no incluye ejercicios de código.
+El primer capítulo con código (Capítulo 1 — *Getting Started*) añadirá el `Cargo.toml` raíz del workspace junto con el primer *crate* dentro de `chapters/`. De momento `chapters/` solo contiene la especificación Gherkin del ejercicio: **el `Cargo.toml` raíz y el primer `src/main.rs` tienen que entrar en el mismo commit**. Se comprobó ejecutándolo con `cargo 1.97.1` — un `Cargo.toml` raíz sin miembros, con un miembro inexistente, o con un miembro que todavía no tiene `src/main.rs`, hace que `cargo build`/`test`/`check` salga con **exit 101** y deja la CI en rojo. El detalle está en la [nota del Capítulo 1](https://pablohurtadogonzalo86.github.io/LibroRustAprender/capitulos/ch01-getting-started/).
 
 ## Progreso
 
@@ -76,16 +77,19 @@ Una vez exista el workspace (a partir del Capítulo 1):
 
 ```bash
 cargo build --workspace --all-targets      # compilar todo
-cargo test --workspace                     # ejecutar todos los tests
+cargo test --workspace --all-targets       # tests: cubre los benches, pero NO los doc-tests
+cargo test --workspace                     # tests: cubre los doc-tests, pero NO los benches
 cargo clippy --workspace --all-targets --all-features -- -D warnings   # lint estricto
 cargo fmt --all -- --check                 # formato
 ```
 
-Estos son exactamente los comandos que ejecuta la CI en cada push/PR que toque archivos `.rs` o `Cargo.toml`.
+Estos son exactamente los comandos que ejecuta la CI. El workflow se dispara en cada push o PR que toque `**/*.rs`, `**/Cargo.toml`, `**/Cargo.lock` o el propio `ci.yml`, y un job previo (`detect-workspace`) omite los tres jobs de Rust mientras no exista el `Cargo.toml` raíz.
+
+Los dos comandos de test **no son redundantes**: `--all-targets` hace falta solo por los *benches*, y el conjunto por defecto solo por los doc-tests (los *examples* los cubren los dos). La matriz completa, verificada en local rompiendo a propósito un target de cada tipo, está comentada en [`ci.yml`](./.github/workflows/ci.yml) y explicada en la [nota del Capítulo 1](https://pablohurtadogonzalo86.github.io/LibroRustAprender/capitulos/ch01-getting-started/).
 
 ## Integración con Claude
 
-- **CI** ([`ci.yml`](./.github/workflows/ci.yml)): valida formato, lint y tests en cada cambio de código.
+- **CI** ([`ci.yml`](./.github/workflows/ci.yml)): valida formato, lint y tests en cada cambio de código. Un job previo, `detect-workspace`, comprueba el estado del workspace: si no hay ningún `Cargo.toml`, **omite** los tres jobs de Rust en vez de fallar; si el `Cargo.toml` raíz existe, los ejecuta todos; y si aparece un `Cargo.toml` de miembro **sin** el de la raíz, **falla a propósito**, porque ese estado no compila y omitirlo sería un verde que no ha verificado nada. Sin esa guarda los jobs fallaban con `could not find Cargo.toml`, que es exactamente lo que dejó la CI en rojo desde el commit inicial hasta el Capítulo 1.
 - **Despliegue del sitio** ([`docs-deploy.yml`](./.github/workflows/docs-deploy.yml)): construye y publica `docs-site/` en GitHub Pages en cada cambio dentro de esa carpeta.
 - **Claude Code Action** ([`claude.yml`](./.github/workflows/claude.yml)): mencionando `@claude` en un *issue* o comentario de *pull request* de este repositorio, Claude puede analizar el código, explicar conceptos o revisar una PR, autenticándose con el secret `CLAUDE_CODE_OAUTH_TOKEN` ya configurado en este repositorio (Settings → Secrets and variables → Actions). Requiere tener [la app de GitHub de Claude](https://github.com/apps/claude) instalada sobre este repositorio.
 - **[`CLAUDE.md`](./CLAUDE.md)**: Claude Code lo carga automáticamente al empezar a trabajar en este repositorio, tanto en sesión interactiva como a través de `@claude`. Ahí vive la regla no negociable de que el código de los ejercicios lo escribe siempre Pablo, nunca Claude — con [`.github/CODEOWNERS`](./.github/CODEOWNERS) como respaldo pensado para exigir la revisión de Pablo en cualquier PR, incluidas las que abra el propio bot. Ese respaldo todavía no está activo técnicamente: un `CODEOWNERS` por sí solo no bloquea nada hasta que, además, se activa en `Settings → Branches` una protección de rama en `main` (ver el detalle en `CLAUDE.md`, sección "Defensa en profundidad") — paso manual pendiente, solo lo puede hacer Pablo.

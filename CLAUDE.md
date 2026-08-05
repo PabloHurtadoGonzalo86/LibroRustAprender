@@ -100,10 +100,15 @@ y los tests que lo acompañan.
    aprobado y contra `CHECKPOINTS.md`.
 5. **CI en verde** — `cargo fmt --all -- --check`,
    `cargo clippy --workspace --all-targets --all-features -- -D warnings`,
-   `cargo build --workspace --all-targets` y
-   `cargo test --workspace --all-targets`, automatizados en
+   `cargo build --workspace --all-targets`, `cargo test --workspace
+   --all-targets` y `cargo test --workspace`, automatizados en
    [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) en cada push o
-   PR que toque `*.rs` o `Cargo.toml`.
+   PR que toque `**/*.rs`, `**/Cargo.toml`, `**/Cargo.lock` o el propio
+   `ci.yml`. Un job previo, `detect-workspace`, omite los tres jobs de Rust
+   mientras no exista el `Cargo.toml` raíz, y **falla a propósito** si
+   aparece un `Cargo.toml` de miembro sin el de la raíz. Los dos comandos de
+   test **no son redundantes**; el porqué, con los códigos de salida
+   verificados, está comentado en el propio `ci.yml` — no lo repitas aquí.
 6. **Cierre del capítulo** — se documenta, se añade la entrada en
    `progress/history.md`, y `progress/current.md` se resetea o avanza al
    capítulo siguiente.
@@ -132,10 +137,16 @@ Por ejemplo, para el juego de adivinar número del Capítulo 2:
 capítulo tiene más de un ejercicio independiente, cada uno tiene su propio
 `.feature` con un nombre descriptivo (no genérico).
 
-La carpeta `chapters/` todavía no existe en este repositorio: se crea junto
-con el primer *crate* de Cargo, al empezar el Capítulo 1. La numeración
-sigue la misma convención que `docs-site/src/content/docs/capitulos/`
-(`ch00-introduccion.md` ya existe; dos dígitos, cero incluido).
+La carpeta `chapters/` ya existe, pero de momento solo contiene el `.feature`
+del Capítulo 1: **todavía no hay ningún `Cargo.toml`**. Ese es el orden
+correcto y es deliberado — un `Cargo.toml` raíz comiteado antes de que exista
+un miembro con su `src/`, o con `members` vacío, hace que `cargo
+build`/`test`/`check` salga con exit 101 y deja la CI en rojo (comprobado
+ejecutándolo; los tres mensajes exactos están en la nota del Capítulo 1). El
+`Cargo.toml` raíz del workspace y el primer `src/main.rs` tienen que entrar
+en el mismo commit. La numeración sigue la misma convención que
+`docs-site/src/content/docs/capitulos/` (`ch00-introduccion.md` ya existe;
+dos dígitos, cero incluido).
 
 No se usa ningún runner de BDD (nada de `cucumber-rs` ni similar): cada
 escenario `@sN` del `.feature` se traduce a mano a un test de Rust cuyo
