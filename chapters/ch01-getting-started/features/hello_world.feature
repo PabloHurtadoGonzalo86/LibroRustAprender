@@ -1,8 +1,9 @@
 # Chapter 1 — Getting Started
 # Acceptance contract for the "Hello, world!" exercise.
 #
-# Status: DRAFT — awaiting Pablo's explicit approval (checkpoint C2 of
-# CHECKPOINTS.md). No solution code may be written until this file is approved.
+# Status: APPROVED by Pablo on 2026-08-05 (checkpoint C2 of CHECKPOINTS.md),
+# as written, including the integration-test requirement for @s2-@s4. This
+# contract is now binding. Implementation is Pablo's alone — see CLAUDE.md.
 #
 # ---------------------------------------------------------------------------
 # What is binding, and what is not

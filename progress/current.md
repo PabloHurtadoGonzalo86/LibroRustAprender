@@ -1,10 +1,14 @@
 # Sesión actual
 
 - **Capítulo en curso:** Capítulo 1 — *Getting Started*
-- **Fase:** spec-gherkin (esperando la aprobación de Pablo)
-- **Estado:** teoría publicada; toolchain instalada y verificada. El contrato
-  Gherkin del ejercicio está redactado pero **sin aprobar**; hasta que Pablo lo
-  apruebe no se escribe una sola línea de la solución (checkpoint C2).
+- **Fase:** implementación (le toca a Pablo — Claude no escribe esta parte)
+- **Estado:** teoría publicada; toolchain instalada y verificada; **spec
+  Gherkin aprobada por Pablo el 2026-08-05, tal cual estaba redactada**,
+  incluyendo que `@s2`-`@s4` requieran un test de integración (checkpoint C2
+  cerrado). Ahora toca que Pablo escriba el ejercicio — Claude no toca
+  `chapters/*/src/` ni sus tests bajo ninguna circunstancia, ni aunque se le
+  pida explícitamente autonomía total (ver CLAUDE.md, "El rol de Claude
+  aquí").
 
 ## Qué está hecho
 
@@ -21,9 +25,9 @@
   para lo que no sale del libro. Salvo los bloques que la nota marca
   explícitamente como "salida que muestra el libro", toda la salida de terminal
   está reproducida en local (checkpoint C1).
-- **Spec Gherkin redactada** en
-  `chapters/ch01-getting-started/features/hello_world.feature`, en estado
-  BORRADOR.
+- **Spec Gherkin aprobada** en
+  `chapters/ch01-getting-started/features/hello_world.feature` — estado
+  APPROVED, cuatro escenarios, contrato ya vinculante.
 - **Dos arreglos reales en la CI** (`.github/workflows/ci.yml`):
   1. *La CI llevaba en rojo desde el commit inicial.* El filtro de rutas dispara
      el workflow cuando cambia el propio `ci.yml`, y eso pasó al crearlo, cuando
@@ -41,8 +45,7 @@
 
 ## Qué falta, y en qué orden
 
-1. **Pablo aprueba (o corrige) el `.feature`.** Es la única puerta humana
-   obligatoria del proceso. Nada de código hasta entonces.
+1. ~~Pablo aprueba (o corrige) el `.feature`.~~ **Hecho, 2026-08-05.**
 2. **Pablo escribe el ejercicio.** Dos partes:
    - *A mano con `rustc`, fuera del repositorio* — un `main.rs` suelto en un
      directorio temporal, `rustc main.rs`, ejecutarlo. Es para ver el compilador
@@ -50,9 +53,15 @@
      comitea.**
    - *Con Cargo, dentro del repositorio* — el crate
      `chapters/ch01-getting-started/`, que sí se comitea y cuyo contrato es el
-     `.feature`.
+     `.feature` ya aprobado. Recuerda: `@s1` va en un test unitario dentro de
+     `src/main.rs`; `@s2`-`@s4` van en un test de integración bajo `tests/`,
+     usando `std::process::Command` y `env!("CARGO_BIN_EXE_ch01-getting-started")`
+     (detalle completo en §6 de la nota del capítulo). Claude no escribe nada
+     de esto — puedes pedirle que te explique un concepto o que revise lo que
+     ya tengas, no que lo resuelva.
 3. **Code review de Claude** contra el `.feature` aprobado y contra los
-   estándares de `README.md` (checkpoint C5).
+   estándares de `README.md` (checkpoint C5) — cuando el ejercicio esté
+   terminado.
 4. **CI en verde** y cierre del capítulo (C6 y C7).
 
 ## Aviso importante para el paso 2
@@ -74,5 +83,8 @@ miembros en edición 2024, omitirlo produce un warning real de Cargo.
   del capítulo, más los detalles de workspace, perfiles, `cargo test` y las
   acciones de la CI. Publicada la teoría y redactada la spec Gherkin. Corregidos
   además **dos fallos reales de la CI**: la guarda `detect-workspace` (que
-  estaba en rojo desde el commit inicial) y el hueco de doc-tests. Capítulo
-  abierto, pendiente de aprobación de la spec.
+  estaba en rojo desde el commit inicial) y el hueco de doc-tests.
+- **2026-08-05** — Pablo aprobó los cuatro escenarios de `hello_world.feature`
+  tal cual estaban redactados, incluyendo que `@s2`-`@s4` requieran un test de
+  integración. Checkpoint C2 cerrado. El capítulo pasa a fase de
+  implementación: le toca a Pablo escribir el ejercicio.
