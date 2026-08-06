@@ -54,6 +54,32 @@ violación de esta regla, no una excepción válida — hay que revertirlo de
 inmediato y tratarlo como un bug del proceso, aunque el propio Pablo lo
 haya pedido explícitamente en el momento.
 
+### Material de referencia, después de cerrar el capítulo
+
+Esto no es una excepción a la regla de arriba — es un mecanismo aparte que
+la deja intacta, acordado con Pablo el 2026-08-06. Condiciones, las tres a
+la vez:
+
+1. **Solo si el capítulo ya está cerrado del todo** — checkpoint C7 de
+   `CHECKPOINTS.md` cumplido: la implementación de Pablo existe, sus tests
+   están en verde, el code review de Claude está resuelto, y
+   `progress/history.md` tiene la entrada. Nunca mientras el capítulo sigue
+   abierto — ni aunque falte solo un detalle.
+2. **Solo a petición explícita de Pablo, capítulo a capítulo** — no es
+   automático, no lo genera el ciclo de auto-mejora, no se ofrece de
+   oficio.
+3. **Solo fuera de `chapters/`** — en
+   `docs-site/src/content/docs/capitulos/chNN-<slug>-referencia.md`: una
+   página de documentación con el código comentado y el porqué de las
+   decisiones (qué alternativas idiomáticas existen y por qué), nunca un
+   crate ni una `src/` paralela dentro del workspace. La implementación de
+   Pablo sigue siendo la única que vive en `chapters/*/src/`, la única que
+   compila como parte del ejercicio, y la única que se evalúa contra el
+   `.feature`.
+
+Si alguna de las tres condiciones no se cumple, no hay material de
+referencia — se aplica la regla de siempre.
+
 ### Defensa en profundidad
 
 (Por qué esto no depende solo de este archivo.)

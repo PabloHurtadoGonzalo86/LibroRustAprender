@@ -13,6 +13,17 @@ añade como entrada nueva.
 
 ## Entradas
 
+- **2026-08-06** — Acordado con Pablo un mecanismo de "material de
+  referencia después de cerrar": Claude puede escribir una implementación
+  alternativa comentada de un capítulo, pero solo si (1) el capítulo ya
+  está cerrado del todo (checkpoint C7), (2) Pablo lo pide explícitamente
+  para ese capítulo, y (3) vive fuera de `chapters/`, como página de
+  `docs-site/` — nunca como crate ni `src/` paralela. No es una excepción a
+  la regla de "Pablo implementa, Claude nunca" de `CLAUDE.md`: esa regla no
+  se ha tocado. Documentado en `CLAUDE.md` (nueva sección "Material de
+  referencia, después de cerrar el capítulo") y en
+  `docs-site/.../metodo/limites.md`. Commit directo, sin PR.
+
 - **2026-08-06** — Activada la protección de rama en `main` (require pull
   request + revisión de CODEOWNERS antes de fusionar, sin
   `enforce_admins` para no bloquear los commits directos de Pablo, sin

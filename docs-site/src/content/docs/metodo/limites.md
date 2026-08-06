@@ -18,6 +18,10 @@ En `LibroRustAprender`, el código de la solución de cada ejercicio lo escribe 
 
 Claude no escribe, no propone como diff y no "arregla por encima" el código de la solución de un ejercicio. Esto aplica igual si se le pide de forma directa — en una conversación interactiva, en un issue de GitHub, o mencionando `@claude` en un pull request de este repositorio. La respuesta correcta en esos casos es explicar el concepto o señalar dónde está el problema, nunca entregar la solución ya escrita.
 
+## Un mecanismo aparte, no una excepción: referencia después de cerrar
+
+Una vez un capítulo está cerrado del todo (Pablo ya implementó, sus tests están en verde, el review de Claude está resuelto, y el capítulo consta en el histórico), Pablo puede pedir — capítulo a capítulo, nunca de oficio — que Claude escriba una implementación alternativa comentada, a modo de material de estudio. Vive fuera de `chapters/`, como una página más de este sitio de documentación, no como un crate ni una `src/` paralela. La frontera de arriba no se toca: la implementación de Pablo sigue siendo la única que existe dentro de `chapters/*/src/`, la única que compila como parte del ejercicio, y la única que se evalúa contra el `.feature` aprobado.
+
 ## Por qué existe esta frontera
 
 El objetivo de `LibroRustAprender` no es producir ejercicios terminados lo más rápido posible: es que Pablo llegue a poder trabajar como Rust Engineer de forma profesional. Ese objetivo se consigue practicando — luchando con el borrow checker, leyendo un error del compilador hasta entenderlo, decidiendo una firma de función y viviendo con las consecuencias de esa decisión. Un agente que implementara los ejercicios de forma autónoma completaría el repositorio más rápido, pero eliminaría precisamente la parte del proceso que produce el aprendizaje. El code review de Claude, además, solo tiene sentido si hay algo que Pablo escribió de verdad para revisar.
