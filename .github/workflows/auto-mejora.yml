@@ -1,0 +1,117 @@
+name: Auto-mejora diaria
+
+# Ciclo de auto-mejora, adaptado del "bot de auto-mejora" de
+# TemplateSSDUncleBob (Cenit Digital):
+# https://cenit-digital.github.io/DocsTemplateSSDUncleBob/evolucion/bot/
+#
+# Adaptación deliberada para este repositorio (ver CLAUDE.md, sección "El
+# rol de Claude aquí"): en la plantilla original ese bot solo toca
+# documentación y metodología, nunca código de solución — eso es
+# exactamente lo que se conserva aquí, y es justo lo que lo hace compatible
+# con la regla de este repo. Este workflow tiene terminantemente prohibido
+# tocar `chapters/*/src/` o sus tests; se lo prohíbe el prompt de abajo, y
+# el respaldo técnico es el mismo que en claude.yml: `.github/CODEOWNERS` +
+# la protección de rama de `main` (activada el 2026-08-06, ver
+# `CLAUDE.md`, "Defensa en profundidad"), que exige revisión de Pablo antes
+# de fusionar cualquier PR que abra este bot — este workflow no tiene
+# permiso técnico para fusionar nada por sí mismo.
+#
+# Decisiones aprobadas por Pablo el 2026-08-06: alcance "ambas cosas" (Tarea
+# 1: prepara el siguiente capítulo cuando no hay ninguno en curso; Tarea 2:
+# mantenimiento periódico de la documentación ya publicada), cadencia
+# diaria, y el PR debe abrirse ya listo para revisión — nunca en borrador,
+# nunca precedido de un Issue.
+
+on:
+  schedule:
+    - cron: "0 7 * * *" # 07:00 UTC todos los días
+  workflow_dispatch: {} # permite disparar una pasada a mano desde la pestaña Actions
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+jobs:
+  auto-mejora:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Run Claude Code
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Eres Claude actuando como el "bot de auto-mejora" de este
+            repositorio de aprendizaje de Rust (LibroRustAprender). Sigue
+            CLAUDE.md al pie de la letra, en particular la sección "El rol
+            de Claude aquí": NUNCA edites, crees ni propongas nada dentro de
+            `chapters/*/src/` ni en sus tests. Si dudas si un archivo cuenta
+            como "código de solución de un ejercicio", trátalo como si lo
+            fuera y no lo toques. Tampoco modifiques nunca un `.feature` que
+            ya esté en estado APPROVED: es un contrato firmado por Pablo.
+
+            No inventes nada: cualquier afirmación de teoría de Rust debe
+            poder verificarse contra `doc.rust-lang.org/book`, el repo
+            `rust-lang/book`, o `docs.rs`. Si no puedes confirmarlo, dilo
+            explícitamente en vez de darlo por bueno.
+
+            Tienes dos tareas, en este orden. Ejecuta solo las que de verdad
+            tengan trabajo sustantivo que proponer hoy.
+
+            ## Tarea 1 — preparar el siguiente capítulo, si corresponde
+
+            Lee `progress/current.md`. Actúa solo si dice explícitamente que
+            no hay ningún capítulo en curso (el anterior ya se cerró y se
+            trasladó a `progress/history.md`, checkpoint C7 de
+            `CHECKPOINTS.md`). Si hay un capítulo en curso, no hagas nada en
+            esta tarea — no adelantes trabajo mientras Pablo sigue con el
+            actual.
+
+            Si no hay ninguno en curso, identifica cuál es el siguiente
+            capítulo comparando qué existe ya en
+            `docs-site/src/content/docs/capitulos/` contra el índice oficial
+            de `https://doc.rust-lang.org/book/` (usa la tabla de contenidos
+            real del libro, no la supongas ni la copies de memoria).
+
+            Para ese capítulo siguiente:
+            - Redacta su teoría en
+              `docs-site/src/content/docs/capitulos/chNN-<slug>.md`,
+              verificada contra las páginas oficiales del capítulo.
+            - Redacta la spec Gherkin del ejercicio en
+              `chapters/chNN-<slug>/features/<slug-ejercicio>.feature`
+              siguiendo la convención de `CLAUDE.md`, en estado PROPUESTO —
+              nunca la marques como aprobada ni como APPROVED: esa decisión
+              es solo de Pablo (checkpoint C2).
+            - Actualiza `progress/current.md` para reflejar que hay una spec
+              propuesta esperando revisión de Pablo.
+
+            ## Tarea 2 — mantenimiento de la documentación ya publicada
+
+            Revisa una porción de
+            `docs-site/src/content/docs/capitulos/` (prioriza la que lleve
+            más tiempo sin revisarse, para no repetir siempre el mismo
+            capítulo) contra su fuente oficial. Si encuentras una
+            imprecisión real, una afirmación sin verificar, o una ampliación
+            que de verdad aporte, corrígela o añádela. No reescribas por
+            reescribir: si un capítulo ya está bien, no lo toques solo para
+            generar cambios.
+
+            ## Siempre
+
+            - Cualquier cambio real que hagas, resúmelo como una entrada
+              nueva arriba del todo en `progress/evolucion.md` (formato:
+              `fecha — resumen — enlace al PR`; si todavía no conoces el
+              número de PR al escribir el archivo, dilo en el resumen).
+            - Abre un único Pull Request normal, ya listo para revisión:
+              nunca lo dejes en borrador (draft) ni lo hagas pasar antes por
+              un Issue.
+            - Nunca actives auto-merge ni intentes fusionar nada tú mismo —
+              la fusión es siempre manual, de Pablo.
+            - Si no encuentras nada sustantivo que proponer en ninguna de
+              las dos tareas, no abras Pull Request: termina sin cambios.

@@ -22,8 +22,8 @@ Las explicaciones y la documentación de este repositorio están en **español**
 ```
 LibroRustAprender/
 ├── .github/
-│   ├── workflows/        # CI, despliegue del sitio, y la integración de Claude Code
-│   └── CODEOWNERS        # Pensado para exigir revisión de Pablo en cada PR — pendiente de activar la protección de rama en GitHub
+│   ├── workflows/        # CI, despliegue del sitio, el bot @claude, y el ciclo de auto-mejora diario
+│   └── CODEOWNERS        # Exige revisión de Pablo en cada PR — respaldado por la protección de rama en GitHub (activa)
 ├── docs-site/            # Sitio Astro + Starlight: teoría de cada capítulo, método y referencia
 │   └── src/content/docs/
 │       ├── capitulos/    # Teoría de cada capítulo, en español (ch00-introduccion.md, ch01-..., ...)
@@ -33,7 +33,7 @@ LibroRustAprender/
 ├── chapters/             # Un crate de Cargo por capítulo con ejercicios de código (workspace).
 │                         # De momento solo contiene el .feature del Capítulo 1 — ver más abajo.
 ├── memoria/              # Memoria local de patrones de Rust reutilizables (fuente canónica)
-├── progress/             # current.md (capítulo en curso) y history.md (bitácora)
+├── progress/             # current.md (capítulo en curso), history.md (bitácora) y evolucion.md (registro de método/proceso)
 ├── CHECKPOINTS.md        # Checklist canónica de cierre de capítulo (C1–C7)
 ├── CLAUDE.md             # Instrucciones de proyecto que Claude Code carga automáticamente
 ├── LICENSE-MIT
@@ -92,7 +92,8 @@ Los dos comandos de test **no son redundantes**: `--all-targets` hace falta solo
 - **CI** ([`ci.yml`](./.github/workflows/ci.yml)): valida formato, lint y tests en cada cambio de código. Un job previo, `detect-workspace`, comprueba el estado del workspace: si no hay ningún `Cargo.toml`, **omite** los tres jobs de Rust en vez de fallar; si el `Cargo.toml` raíz existe, los ejecuta todos; y si aparece un `Cargo.toml` de miembro **sin** el de la raíz, **falla a propósito**, porque ese estado no compila y omitirlo sería un verde que no ha verificado nada. Sin esa guarda los jobs fallaban con `could not find Cargo.toml`, que es exactamente lo que dejó la CI en rojo desde el commit inicial hasta el Capítulo 1.
 - **Despliegue del sitio** ([`docs-deploy.yml`](./.github/workflows/docs-deploy.yml)): construye y publica `docs-site/` en GitHub Pages en cada cambio dentro de esa carpeta.
 - **Claude Code Action** ([`claude.yml`](./.github/workflows/claude.yml)): mencionando `@claude` en un *issue* o comentario de *pull request* de este repositorio, Claude puede analizar el código, explicar conceptos o revisar una PR, autenticándose con el secret `CLAUDE_CODE_OAUTH_TOKEN` ya configurado en este repositorio (Settings → Secrets and variables → Actions). Requiere tener [la app de GitHub de Claude](https://github.com/apps/claude) instalada sobre este repositorio.
-- **[`CLAUDE.md`](./CLAUDE.md)**: Claude Code lo carga automáticamente al empezar a trabajar en este repositorio, tanto en sesión interactiva como a través de `@claude`. Ahí vive la regla no negociable de que el código de los ejercicios lo escribe siempre Pablo, nunca Claude — con [`.github/CODEOWNERS`](./.github/CODEOWNERS) como respaldo pensado para exigir la revisión de Pablo en cualquier PR, incluidas las que abra el propio bot. Ese respaldo todavía no está activo técnicamente: un `CODEOWNERS` por sí solo no bloquea nada hasta que, además, se activa en `Settings → Branches` una protección de rama en `main` (ver el detalle en `CLAUDE.md`, sección "Defensa en profundidad") — paso manual pendiente, solo lo puede hacer Pablo.
+- **Ciclo de auto-mejora** ([`auto-mejora.yml`](./.github/workflows/auto-mejora.yml)): workflow programado (`cron` diario + disparo manual) adaptado del "bot de auto-mejora" de [TemplateSSDUncleBob](https://cenit-digital.github.io/DocsTemplateSSDUncleBob/evolucion/ciclo-virtuoso/), acotado deliberadamente a documentación y metodología — nunca a código de solución. Prepara la teoría y la spec Gherkin (propuesta, no aprobada) del siguiente capítulo cuando no hay ninguno en curso, y hace mantenimiento periódico de la documentación ya publicada, siempre vía Pull Request normal (nunca borrador, nunca precedido de un Issue, nunca auto-merge). Detalle completo en `CLAUDE.md`, sección "Ciclo de auto-mejora"; sus cambios quedan registrados en [`progress/evolucion.md`](./progress/evolucion.md).
+- **[`CLAUDE.md`](./CLAUDE.md)**: Claude Code lo carga automáticamente al empezar a trabajar en este repositorio, tanto en sesión interactiva como a través de `@claude` o del ciclo de auto-mejora. Ahí vive la regla no negociable de que el código de los ejercicios lo escribe siempre Pablo, nunca Claude — con [`.github/CODEOWNERS`](./.github/CODEOWNERS) exigiendo la revisión de Pablo en cualquier PR, incluidas las que abra cualquiera de los dos bots. Ese respaldo ya está activo técnicamente: desde el 2026-08-06 hay una protección de rama en `main` (`Settings → Branches`) que exige *pull request* + revisión de CODEOWNERS antes de fusionar, sin bloquear los commits directos de Pablo (ver el detalle en `CLAUDE.md`, sección "Defensa en profundidad").
 
 ## Herramientas y ecosistema
 

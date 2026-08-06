@@ -61,15 +61,24 @@ haya pedido explícitamente en el momento.
 `.github/workflows/claude.yml` concede a `anthropics/claude-code-action`
 permisos `contents: write` y `pull-requests: write`, así que a nivel de
 infraestructura el bot `@claude` sí puede técnicamente hacer push de código.
-La regla de arriba está protegida, además de por este archivo, por
-[`.github/CODEOWNERS`](./.github/CODEOWNERS): cualquier Pull Request —
-incluidas las que abra `@claude` — necesita revisión de Pablo. Eso solo
-bloquea el *merge*, no el *push* a una rama; para que también bloquee de
-verdad hace falta una protección de rama en `main` que exija esa revisión
-antes de fusionar (`Settings → Branches → Add rule` en GitHub, marcando
+Lo mismo aplica al workflow programado
+[`auto-mejora.yml`](./.github/workflows/auto-mejora.yml) (ver "Ciclo de
+auto-mejora" más abajo). La regla de arriba está protegida, además de por
+este archivo, por [`.github/CODEOWNERS`](./.github/CODEOWNERS): cualquier
+Pull Request — incluidas las que abra `@claude` o el ciclo de auto-mejora —
+necesita revisión de Pablo.
+
+**Protección de rama activa desde el 2026-08-06.** Un `CODEOWNERS` por sí
+solo bloquea el *merge*, no el *push* directo a una rama; hacía falta
+además una protección de rama en `main` que exigiera esa revisión antes de
+fusionar. Está activada vía API de GitHub (`branches/main/protection`) con
 "Require a pull request before merging" + "Require review from Code
-Owners"). Ese ajuste es una configuración de seguridad del repositorio en
-GitHub y solo lo puede activar Pablo desde la interfaz de GitHub.
+Owners", sin `enforce_admins` (así los commits directos de Pablo a `main`
+—el flujo que ya se venía usando para cambios de documentación y
+configuración— no quedan bloqueados; solo se aplica a cuentas sin rol de
+administrador sobre el repositorio, que es el caso de cualquier bot), y sin
+permitir force-push ni borrado de la rama. El cambio queda registrado en
+[`progress/evolucion.md`](./progress/evolucion.md).
 
 ### Dónde SÍ puede editar Claude directamente
 
@@ -82,6 +91,44 @@ documentación o configuración del propio repositorio (este archivo,
 `CHECKPOINTS.md`, `README.md`, el resto de `docs-site/`). Lo único vetado
 sin excepción es el código de la solución de un ejercicio: `chapters/*/src/`
 y los tests que lo acompañan.
+
+## Ciclo de auto-mejora
+
+Adaptación acotada del "ciclo virtuoso" de
+[TemplateSSDUncleBob](https://cenit-digital.github.io/DocsTemplateSSDUncleBob/evolucion/ciclo-virtuoso/)
+(Cenit Digital), investigada y verificada contra su documentación oficial
+antes de adoptarla — no es una copia completa de la plantilla, es
+deliberadamente parcial. La plantilla original separa dos piezas
+independientes: un "bot de auto-mejora" que solo toca documentación y
+metodología, y un subagente (`tdd_craftsman`) que sí implementa código de
+forma autónoma. De aquí solo se adopta la primera pieza — la segunda es
+justo lo que la sección "El rol de Claude aquí" de este archivo ya decidió
+no adoptar, y esa decisión no cambia.
+
+[`.github/workflows/auto-mejora.yml`](./.github/workflows/auto-mejora.yml)
+se dispara por `cron` una vez al día (más `workflow_dispatch` para
+lanzarlo a mano) y hace, como máximo, dos cosas: prepara la teoría y la
+spec Gherkin (en estado propuesto, nunca aprobada) del siguiente capítulo
+cuando `progress/current.md` indica que no hay ninguno en curso; y revisa
+periódicamente la documentación ya publicada en `docs-site/` contra su
+fuente oficial. Tiene prohibido explícitamente, en su propio prompt, tocar
+`chapters/*/src/` o sus tests — la misma regla de siempre, con el mismo
+respaldo técnico de CODEOWNERS y protección de rama descrito arriba. Nunca
+abre el PR en borrador ni lo hace pasar antes por un Issue, y nunca activa
+auto-merge: la fusión de cualquier PR que abra sigue siendo manual, de
+Pablo, exactamente igual que con `@claude`. Si un día no encuentra nada
+sustantivo que proponer, no abre Pull Request.
+
+Cada cambio real que produzca este ciclo (o cualquier cambio de método o de
+proceso, lo produzca el bot o no) se anota en
+[`progress/evolucion.md`](./progress/evolucion.md) — el "registro de
+evolución" de la plantilla original, adaptado aquí como bitácora
+*append-only* de proceso, distinta de `progress/history.md` (que es la
+bitácora de capítulos cerrados del libro). No se adopta la pieza de
+"memoria organizacional" multi-repo de la plantilla (un repositorio privado
+que cruza patrones entre varios proyectos de una organización): aquí hay un
+solo proyecto, así que ese papel ya lo cumple `memoria/` en local, tal como
+ya explica la nota correspondiente de `CHECKPOINTS.md`.
 
 ## Metodología, capítulo a capítulo
 
@@ -183,10 +230,12 @@ error del compilador que no se ha verificado.
 | `chapters/chNN-<slug>/features/*.feature`    | Specs Gherkin de cada ejercicio                                      | Antes de implementar; durante el review |
 | `progress/current.md`                        | Estado del capítulo en curso                                        | Siempre, al retomar trabajo             |
 | `progress/history.md`                        | Bitácora de capítulos ya cerrados                                    | Si necesitas contexto de capítulos previos |
+| `progress/evolucion.md`                      | Registro append-only de cambios de método/proceso (no de capítulos)  | Al cambiar CLAUDE.md, CHECKPOINTS.md, CI, o workflows |
 | `memoria/`                                   | Patrones de Rust reutilizables, cuando aparece alguno de verdad      | Antes de diseñar algo que ya se resolvió antes |
 | `docs-site/`                                 | Sitio Starlight que publica `capitulos/`, `metodo/`, `memoria/` y `referencia/` — canónico para todo salvo `CHECKPOINTS.md` | Al mantener el sitio publicado |
 | `.github/workflows/ci.yml`                   | CI: fmt + clippy + build + test                                     | Para entender qué exige la CI           |
 | `.github/workflows/claude.yml`               | Disparador del bot `@claude`                                         | Para entender cómo se invoca Claude     |
+| `.github/workflows/auto-mejora.yml`          | Ciclo de auto-mejora diario (teoría/spec del siguiente capítulo, mantenimiento de docs) | Para entender el ciclo de auto-mejora |
 | `.github/CODEOWNERS`                         | Pensado para exigir revisión de Pablo en cualquier PR (incluidas las de `@claude`) — no bloquea nada por sí solo, ver "Defensa en profundidad" | Para entender la defensa en profundidad del límite de Claude |
 
 ## Por qué no hay un `AGENTS.md` separado
