@@ -21,6 +21,23 @@ name: Auto-mejora diaria
 # mantenimiento periódico de la documentación ya publicada), cadencia
 # diaria, y el PR debe abrirse ya listo para revisión — nunca en borrador,
 # nunca precedido de un Issue.
+#
+# Dos correcciones hechas tras probar este workflow en vivo el 2026-08-06
+# (run 31105761148, workflow_dispatch manual, éxito pero con
+# permission_denials_count: 4 y sin PR):
+# 1. `claude_args` fija explícitamente las herramientas permitidas — sin
+#    esto, el conjunto por defecto de la acción es más restrictivo de lo
+#    que las tareas de abajo necesitan (verificar contra fuentes oficiales
+#    requiere `WebFetch`), igual que hace el ejemplo oficial
+#    ci-failure-auto-fix.yml de anthropics/claude-code-action.
+# 2. La documentación oficial de `claude-code-action` (docs/security.md,
+#    sección "Pull Request Creation") deja dicho que, por defecto, "Claude
+#    does not create pull requests automatically" — solo comitea a una
+#    rama nueva y da un enlace para que un humano cree la PR a mano. Eso no
+#    cumple lo que pidió Pablo, así que la apertura de la PR no depende del
+#    modelo: la hace el paso determinista de abajo, usando el
+#    `branch_name` que expone la acción como output, y solo si esa rama
+#    tiene cambios reales frente a `main`.
 
 on:
   schedule:
@@ -46,6 +63,8 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: |
+            --allowedTools "Read,Write,Edit,Glob,Grep,WebFetch,Bash(git:*)"
           prompt: |
             Eres Claude actuando como el "bot de auto-mejora" de este
             repositorio de aprendizaje de Rust (LibroRustAprender). Sigue
@@ -108,10 +127,33 @@ jobs:
               nueva arriba del todo en `progress/evolucion.md` (formato:
               `fecha — resumen — enlace al PR`; si todavía no conoces el
               número de PR al escribir el archivo, dilo en el resumen).
-            - Abre un único Pull Request normal, ya listo para revisión:
-              nunca lo dejes en borrador (draft) ni lo hagas pasar antes por
-              un Issue.
+            - No abras tú el Pull Request ni ejecutes `gh pr create` — no
+              tienes esa herramienta disponible a propósito. El propio
+              workflow abre la PR automáticamente después de que termines,
+              como PR normal y ya lista para revisión (nunca en borrador,
+              nunca precedida de un Issue), si dejas algún cambio comiteado
+              en tu rama. Tu única responsabilidad es comitear los cambios
+              reales que hagas.
             - Nunca actives auto-merge ni intentes fusionar nada tú mismo —
               la fusión es siempre manual, de Pablo.
             - Si no encuentras nada sustantivo que proponer en ninguna de
-              las dos tareas, no abras Pull Request: termina sin cambios.
+              las dos tareas, no comitees nada: sin commit no hay rama, y
+              sin rama con cambios el workflow no abre ninguna PR.
+
+      - name: Abrir Pull Request si hay cambios reales
+        if: steps.claude.outputs.branch_name != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.claude.outputs.branch_name }}
+        run: |
+          set -euo pipefail
+          git fetch origin "$BRANCH" --quiet
+          if git diff --quiet "origin/main" "origin/$BRANCH" -- .; then
+            echo "La rama $BRANCH no tiene cambios reales frente a main — no se abre PR."
+          else
+            gh pr create \
+              --head "$BRANCH" \
+              --base main \
+              --title "Auto-mejora diaria: $(date -u +%Y-%m-%d)" \
+              --body "Propuesta automática del ciclo de auto-mejora (\`.github/workflows/auto-mejora.yml\`). Revisar antes de fusionar — nunca auto-merge. Contexto en \`CLAUDE.md\`, sección \"Ciclo de auto-mejora\"."
+          fi

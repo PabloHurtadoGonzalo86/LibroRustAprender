@@ -13,6 +13,21 @@ añade como entrada nueva.
 
 ## Entradas
 
+- **2026-08-06** — Probado en vivo `auto-mejora.yml` (run `31105761148`,
+  disparado a mano con `workflow_dispatch`): terminó en éxito, sin tocar el
+  repositorio (correcto, con el Capítulo 1 en curso), pero con
+  `permission_denials_count: 4` y sin comportamiento de apertura de PR
+  verificable. Investigado contra la documentación oficial de
+  `anthropics/claude-code-action`: por defecto la acción **no** abre el
+  Pull Request sola (solo comitea a una rama y da un enlace para que un
+  humano la cree), lo que no cumplía lo pedido. Corregido: `claude_args`
+  ahora fija explícitamente las herramientas permitidas (incluida
+  `WebFetch`, necesaria para verificar contra fuentes oficiales), y un
+  nuevo paso de workflow abre la PR de forma determinista usando el
+  `branch_name` que expone la acción, solo si esa rama tiene cambios
+  reales — ya no depende de que el modelo recuerde ejecutar `gh pr
+  create`. Commit directo, sin PR.
+
 - **2026-08-06** — Acordado con Pablo un mecanismo de "material de
   referencia después de cerrar": Claude puede escribir una implementación
   alternativa comentada de un capítulo, pero solo si (1) el capítulo ya
