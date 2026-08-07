@@ -1,0 +1,64 @@
+# Normalización de finales de línea.
+#
+# Adaptado del `.gitattributes` de TemplateSSDUncleBob (Cenit Digital, MIT):
+# se conserva el criterio —LF por defecto, CRLF solo para scripts de Windows—
+# y se cambia la lista de extensiones por las que existen aquí (Rust y un sitio
+# Astro, en vez del motor Node del arnés original).
+#
+# Por qué hace falta, en concreto y no en abstracto: este repositorio se
+# desarrolla en Windows con `core.autocrlf=true` y su CI corre en Linux. Sin
+# este archivo, el resultado es inconsistente de archivo a archivo — el
+# 2026-08-07 se comprobó con `git ls-files --eol` que `src/main.rs` estaba en LF
+# en la copia de trabajo mientras `hello_world.feature` y la nota del capítulo
+# estaban en CRLF. El índice estaba en LF en los tres casos, así que la CI no
+# llegó a romperse; pero eso era suerte, no diseño.
+#
+# Y hay un motivo específico de este repositorio: el escenario `@s2` de
+# `chapters/ch01-getting-started/features/hello_world.feature` exige que la
+# salida del programa termine en **un solo LF (0x0A), no CRLF**. Un contrato que
+# afirma eso no debería vivir él mismo en un archivo con finales de línea
+# ambiguos.
+
+# Por defecto: LF para todo lo que Git detecte como texto.
+* text=auto eol=lf
+
+# Rust y sus manifiestos.
+*.rs    text eol=lf
+*.toml  text eol=lf
+*.lock  text eol=lf
+
+# Specs Gherkin: son el contrato del ejercicio (ver la nota de arriba).
+*.feature text eol=lf
+
+# Documentación y configuración.
+*.md    text eol=lf
+*.mdx   text eol=lf
+*.json  text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+
+# Sitio Starlight (docs-site/).
+*.astro text eol=lf
+*.ts    text eol=lf
+*.mjs   text eol=lf
+*.css   text eol=lf
+
+# Scripts POSIX: SIEMPRE LF (un CRLF rompe el shebang en Linux).
+*.sh    text eol=lf
+
+# Scripts de Windows: CRLF, que es lo que esperan.
+*.ps1   text eol=crlf
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+
+# Binarios: sin conversión.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.svg   text eol=lf
+*.woff  binary
+*.woff2 binary
+*.pdb   binary
+*.exe   binary
