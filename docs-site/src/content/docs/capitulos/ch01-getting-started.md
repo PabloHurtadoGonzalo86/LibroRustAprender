@@ -615,7 +615,26 @@ El contrato de aceptación vive, como manda la metodología, en un archivo Gherk
 chapters/ch01-getting-started/features/hello_world.feature
 ```
 
-Está en estado de borrador: **tienes que aprobarlo tú antes** de que se escriba una línea de la solución. Esa aprobación es la única puerta humana obligatoria de todo el proceso (checkpoint C2 de [`CHECKPOINTS.md`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/blob/main/CHECKPOINTS.md)).
+**Ya está aprobado**: Pablo dio luz verde a los cuatro escenarios tal y como están redactados arriba, el 5 de agosto de 2026 — checkpoint C2 de [`CHECKPOINTS.md`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/blob/main/CHECKPOINTS.md) cerrado. La constancia de esa aprobación está en la cabecera del propio `.feature` (`Status: APPROVED by Pablo on 2026-08-05…`) y en [`progress/current.md`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/blob/main/progress/current.md). Los cuatro escenarios `@s1`–`@s4` son ya un contrato vinculante — lo que falta no es aprobarlo, es escribir la solución que lo satisfaga.
+
+Antes de que exista un solo test hacen falta dos archivos que esta sección, por sí sola, no vuelve a nombrar: el `Cargo.toml` raíz del workspace (el manifiesto virtual de la subsección «El workspace de Cargo», sección 5) y el `Cargo.toml` propio de este crate — con su propia sección `[package]`, a diferencia del de la raíz. Los dos, más el primer `chapters/ch01-getting-started/src/main.rs`, tienen que entrar en el mismo commit; el porqué, y los tres errores reales que provoca no hacerlo así, están en «El orden importa: cómo NO romper la CI» (sección 5).
+
+Así está hoy el directorio del capítulo, y así tiene que quedar antes de escribir el primer test:
+
+```text
+LibroRustAprender/                     (raíz del repositorio = raíz del workspace)
+├── Cargo.toml                         ← falta: manifiesto virtual del workspace
+└── chapters/
+    └── ch01-getting-started/          (raíz del crate)
+        ├── Cargo.toml                 ← falta: manifiesto del crate, con su propia sección [package]
+        ├── src/
+        │   └── main.rs                ← falta
+        ├── tests/                     ← falta (cuántos archivos van aquí dentro es decisión tuya)
+        └── features/
+            └── hello_world.feature    ← ya existe, aprobado (ver más arriba)
+```
+
+Los dos `Cargo.toml` y la carpeta `src/` se pueden escribir a mano o apoyándote en la herramienta de Cargo pensada para crear un miembro nuevo dentro de un workspace — está documentada en el Cargo Book; búscala tú, aquí no se detalla a propósito.
 
 La spec pide deliberadamente algo más que el "Hello, world!" que genera `cargo new`: que el saludo salga de una **función propia y comprobable**, y que `main` se limite a imprimir lo que esa función devuelve. No es adorno académico — es la primera aparición de una idea que recorre todo el repositorio: **la lógica se separa de la entrada/salida para poder testearla**. Un `main` que solo hace `println!` no se puede probar con `cargo test`; una función que devuelve el saludo, sí. Y como el checkpoint C4 exige que cada escenario `@sN` tenga su test de Rust, la spec tiene que ser testeable por construcción.
 
@@ -625,13 +644,15 @@ Aquí hay que ser honesto: la spec pide cuatro escenarios, y satisfacerlos requi
 
 Rust tiene dos sitios donde viven los tests, y para un *crate* que solo es binario la elección no es libre:
 
-- **Tests unitarios**, en un módulo `#[cfg(test)]` dentro del propio `src/main.rs`. Ven las funciones privadas del binario. Es el **único** sitio desde el que se puede probar `@s1`, porque un crate sin `src/lib.rs` no expone nada al exterior.
-- **Tests de integración**, en archivos dentro de un directorio `tests/` en la raíz del *crate*. Se compilan como *crates* independientes, así que **no** pueden ver el interior del binario — pero sí pueden **ejecutarlo** como un proceso y mirar lo que produce. Es el único sitio desde el que se pueden probar `@s2`, `@s3` y `@s4`.
+- **Tests unitarios**, en un módulo `#[cfg(test)]` dentro del propio `src/main.rs` — `chapters/ch01-getting-started/src/main.rs`, el mismo que falta por crear (ver el árbol de arriba). Ven las funciones privadas del binario. Es el **único** sitio desde el que se puede probar `@s1`, porque un crate sin `src/lib.rs` no expone nada al exterior.
+- **Tests de integración**, en archivos dentro de un directorio `tests/` en la raíz del *crate* — `chapters/ch01-getting-started/tests/`, no la raíz del repositorio ni la del workspace (esa es la que lleva el `Cargo.toml` virtual). Se compilan como *crates* independientes, así que **no** pueden ver el interior del binario — pero sí pueden **ejecutarlo** como un proceso y mirar lo que produce. Es el único sitio desde el que se pueden probar `@s2`, `@s3` y `@s4`. Cuántos archivos van dentro de `tests/` — uno para los tres escenarios o uno por escenario — es una decisión tuya; el `.feature` no lo impone.
+
+Si te sirve de ayuda para no bloquearte por dónde empezar, un orden razonable de archivos (no de código) es: 1) los dos `Cargo.toml` del árbol de más arriba, 2) `src/main.rs` con su módulo de test para `@s1`, 3) el contenido de `tests/` para `@s2`–`@s4`. No es una secuencia obligatoria — es solo una que no te deja compilando en falso a mitad de camino.
 
 Para lo segundo hacen falta dos cosas de la librería estándar y de Cargo, que puedes buscar en la documentación oficial:
 
 - [`std::process::Command`](https://doc.rust-lang.org/std/process/struct.Command.html) — lanza un proceso y te devuelve su salida estándar, su salida de error y su código de salida.
-- La variable de entorno **`CARGO_BIN_EXE_<nombre-del-binario>`**, que Cargo define al compilar un test de integración y que contiene la ruta al ejecutable. Está documentada en el [Cargo Book](https://doc.rust-lang.org/cargo/reference/environment-variables.html#environment-variables-cargo-sets-for-crates). El `<nombre-del-binario>` va **tal cual**, con guiones incluidos si los tiene.
+- La variable de entorno **`CARGO_BIN_EXE_<nombre-del-binario>`**, que Cargo define al compilar un test de integración y que contiene la ruta al ejecutable. Está documentada en el [Cargo Book](https://doc.rust-lang.org/cargo/reference/environment-variables.html#environment-variables-cargo-sets-for-crates). El `<nombre-del-binario>` va **tal cual**, con guiones incluidos si los tiene. No hay que inventarlo: es el valor que pongas en el campo `name` del `Cargo.toml` del crate — el mismo manifiesto que falta por crear (ver el árbol de la sección anterior).
 
 :::caution[Una pista del compilador que te va a mandar en la dirección equivocada]
 Si intentas usar `env!("CARGO_BIN_EXE_…")` en un test unitario dentro de `src/main.rs`, el error es correcto pero su sugerencia **no**:
@@ -647,7 +668,7 @@ La primera línea de `help` es la buena. Si sigues la segunda, compila — y lue
 Lo cuento porque el siguiente paso natural desde ahí sería tapar el `Err` con un `.expect(...)`, y eso choca de frente con el estándar de este repositorio: nada de `.unwrap()`/`.expect()` sin justificar. Un `Err` que aparece siempre no es un caso excepcional que valga la pena "esperar": es una señal de que el código está en el sitio equivocado. Aprender a distinguir esas dos cosas es, de hecho, buena parte de lo que viene en el Capítulo 9.
 :::
 
-Un apunte sobre `@s2`: la spec exige que la salida termine en **un solo LF (byte `0x0A`)**, no en CRLF. Esto sorprende desarrollando en Windows, pero Rust no traduce finales de línea: `println!` emite `\n` en todas las plataformas. Se comprobó en esta misma máquina Windows leyendo los bytes crudos que devuelve el proceso — para un programa que imprime `PROBE-OK`, la salida fue:
+Un apunte sobre `@s2` — esto ya forma parte del escenario tal y como está redactado y aprobado en el `.feature` citado al principio de esta sección, no es una exigencia nueva: la spec exige que la salida termine en **un solo LF (byte `0x0A`)**, no en CRLF. Esto sorprende desarrollando en Windows, pero Rust no traduce finales de línea: `println!` emite `\n` en todas las plataformas. Se comprobó en esta misma máquina Windows leyendo los bytes crudos que devuelve el proceso — para un programa que imprime `PROBE-OK`, la salida fue:
 
 ```text
 stdout bytes: [80, 82, 79, 66, 69, 45, 79, 75, 10]
