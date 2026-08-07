@@ -806,4 +806,4 @@ Además de los checkpoints formales de [`CHECKPOINTS.md`](https://github.com/Pab
 
 Capítulo 2 — *Programming a Guessing Game*: el primer capítulo de proyecto del libro. Se construye un juego de adivinar un número que ya toca entrada por teclado, una dependencia externa (`rand`), `match` y el manejo de errores con `Result`. Es el primer ejercicio donde el repositorio va a tener que aplicar de verdad su propio estándar de "nada de `.unwrap()` sin justificar".
 
-Antes de abrir el Capítulo 2 hay que resolver las observaciones del code review C5, repetir la batería de verificación y comprobar la ejecución real de CI. Solo entonces se cierra el Capítulo 1.
+El Capítulo 1 quedó cerrado el 7 de agosto de 2026: Pablo confirmó su implementación y ejercicios, la batería local pasó y la CI ejecutó en verde `rustfmt`, `clippy`, build, tests y la guarda C4. El siguiente paso es el Capítulo 2 — *Programming a Guessing Game*.

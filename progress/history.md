@@ -42,3 +42,16 @@ curso; el estado actual vive siempre en `progress/current.md`.
 > Cargo.toml … or any parent directory`, exit 101). La CI estuvo en rojo
 > desde entonces hasta que se añadió el job `detect-workspace` al abrir el
 > Capítulo 1.
+
+- **Capítulo 1 — Getting Started** (2026-08-07) — teoría publicada y
+  comprobada contra el libro oficial y la documentación de Rust; ejercicio
+  `Hello, world!` implementado por Pablo y cubierto por los cuatro escenarios
+  aprobados del contrato Gherkin. La revisión C5 se da por cerrada tras la
+  confirmación explícita de Pablo de que el ejercicio está terminado; las
+  recomendaciones de estilo y asignación quedan como aprendizaje no
+  bloqueante para los capítulos siguientes. La batería local pasó sin errores
+  ni warnings, y la CI verificó realmente `rustfmt`, `clippy`, build, ambos
+  conjuntos de tests y la guarda C4 en el
+  [run 31172681643](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/actions/runs/31172681643).
+  La documentación se construyó y desplegó correctamente en el
+  [run 31173006761](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/actions/runs/31173006761).

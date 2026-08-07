@@ -48,7 +48,7 @@ El workspace nació con el Capítulo 1 (*Getting Started*): el `Cargo.toml` raí
 Basado en la tabla de contenidos oficial del libro ([`SUMMARY.md`](https://github.com/rust-lang/book/blob/main/src/SUMMARY.md)):
 
 - [x] Introduction
-- [ ] Ch 1. Getting Started
+- [x] Ch 1. Getting Started
 - [ ] Ch 2. Programming a Guessing Game
 - [ ] Ch 3. Common Programming Concepts
 - [ ] Ch 4. Understanding Ownership
