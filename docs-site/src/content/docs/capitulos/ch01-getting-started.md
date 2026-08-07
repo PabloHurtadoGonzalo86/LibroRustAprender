@@ -665,11 +665,11 @@ El contrato de aceptación vive, como manda la metodología, en un archivo Gherk
 chapters/ch01-getting-started/features/hello_world.feature
 ```
 
-**Ya está aprobado**: Pablo dio luz verde a los cuatro escenarios tal y como están redactados arriba, el 5 de agosto de 2026 — checkpoint C2 de [`CHECKPOINTS.md`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/blob/main/CHECKPOINTS.md) cerrado. La constancia de esa aprobación está en la cabecera del propio `.feature` (`Status: APPROVED by Pablo on 2026-08-05…`) y en [`progress/current.md`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/blob/main/progress/current.md). Los cuatro escenarios `@s1`–`@s4` son ya un contrato vinculante — lo que falta no es aprobarlo, es escribir la solución que lo satisfaga.
+**Ya está aprobado**: Pablo dio luz verde a los cuatro escenarios tal y como están redactados arriba, el 5 de agosto de 2026 — checkpoint C2 de [`CHECKPOINTS.md`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/blob/main/CHECKPOINTS.md) cerrado. La constancia de esa aprobación está en la cabecera del propio `.feature` (`Status: APPROVED by Pablo on 2026-08-05…`) y en [`progress/current.md`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/blob/main/progress/current.md). Los cuatro escenarios `@s1`–`@s4` son ya un contrato vinculante. La implementación y sus cuatro tests existen; el estado vivo del review y del cierre se mantiene únicamente en `progress/current.md`.
 
 Antes de que exista un solo test hacen falta dos archivos que esta sección, por sí sola, no vuelve a nombrar: el `Cargo.toml` raíz del workspace (el manifiesto virtual de la subsección «El workspace de Cargo», sección 5) y el `Cargo.toml` propio de este crate — con su propia sección `[package]`, a diferencia del de la raíz. Los dos, más el primer `chapters/ch01-getting-started/src/main.rs`, tienen que entrar en el mismo commit; el porqué, y los tres errores reales que provoca no hacerlo así, están en «El orden importa: cómo NO romper la CI» (sección 5).
 
-Así está el directorio del capítulo **a 7 de agosto de 2026**, después de que Pablo creara el workspace y el crate:
+Así está el directorio del capítulo **a 7 de agosto de 2026**, después de que Pablo implementara el ejercicio y sus tests:
 
 ```text
 LibroRustAprender/                     (raíz del repositorio = raíz del workspace)
@@ -679,13 +679,14 @@ LibroRustAprender/                     (raíz del repositorio = raíz del worksp
     └── ch01-getting-started/          (raíz del crate)
         ├── Cargo.toml                 ✓ manifiesto del crate, con su sección [package]
         ├── src/
-        │   └── main.rs                ✓ existe — le falta el módulo de test de @s1
-        ├── tests/                     ← FALTA: la carpeta no existe todavía
+        │   ├── lib.rs                 ✓ lógica del saludo
+        │   └── main.rs                ✓ capa de salida estándar
+        ├── tests/                     ✓ `s1_test.rs`–`s4_test.rs`
         └── features/
             └── hello_world.feature    ✓ aprobado el 2026-08-05
 ```
 
-Lo único que falta, por tanto, son **los tests**: el módulo `#[cfg(test)]` de `@s1` dentro de `src/main.rs`, y la carpeta `tests/` con el test de integración de `@s2`–`@s4`. Cómo se escribe cada uno está más abajo, en «Cómo se escribe un test, si nunca has escrito ninguno».
+Los tests ya están presentes y la guarda C4 confirma que cubren los cuatro tags. Que C4 pase no sustituye el review: este debe comprobar también que cada aserción demuestra el comportamiento que declara el escenario. El seguimiento de esa revisión está en `progress/current.md`.
 
 :::note[Cómo se creó el crate, por si repites el proceso en otro capítulo]
 El `Cargo.toml` de la raíz —el manifiesto virtual— no lo genera ningún comando de Cargo: se escribe a mano (la sintaxis exacta está en «El workspace de Cargo», §5).
@@ -707,12 +708,12 @@ La spec pide deliberadamente algo más que el "Hello, world!" que genera `cargo 
 
 Aquí hay que ser honesto: la spec pide cuatro escenarios, y satisfacerlos requiere una pieza que el libro no introduce hasta el **Capítulo 11**. Dejarte descubrirlo a ciegas no sería enseñar, sería una novatada. Así que aquí va el mapa — **qué** herramienta usar y **dónde** ponerla; el código, como siempre, lo escribes tú.
 
-Rust tiene dos sitios donde viven los tests, y para un *crate* que solo es binario la elección no es libre:
+Rust tiene dos sitios donde viven los tests. Para un *crate* que solo es binario, la primera opción es la única que puede ver su lógica interna; si la lógica vive en `src/lib.rs` como en la implementación actual de este capítulo, los tests de integración también pueden importar su API pública.
 
-- **Tests unitarios**, en un módulo `#[cfg(test)]` dentro del propio `src/main.rs` — `chapters/ch01-getting-started/src/main.rs`, que ya existe (ver el árbol de arriba). Ven las funciones privadas del binario. Es el **único** sitio desde el que se puede probar `@s1`, porque un crate sin `src/lib.rs` no expone nada al exterior.
-- **Tests de integración**, en archivos dentro de un directorio `tests/` en la raíz del *crate* — `chapters/ch01-getting-started/tests/`, no la raíz del repositorio ni la del workspace (esa es la que lleva el `Cargo.toml` virtual). Se compilan como *crates* independientes, así que **no** pueden ver el interior del binario — pero sí pueden **ejecutarlo** como un proceso y mirar lo que produce. Es el único sitio desde el que se pueden probar `@s2`, `@s3` y `@s4`. Cuántos archivos van dentro de `tests/` — uno para los tres escenarios o uno por escenario — es una decisión tuya; el `.feature` no lo impone.
+- **Tests unitarios**, en un módulo `#[cfg(test)]` junto al código bajo prueba. Ven las funciones privadas de ese módulo. En un binario sin `src/lib.rs`, es el único sitio desde el que se puede probar directamente su lógica.
+- **Tests de integración**, en archivos dentro de un directorio `tests/` en la raíz del *crate* — `chapters/ch01-getting-started/tests/`, no la raíz del repositorio ni la del workspace (esa es la que lleva el `Cargo.toml` virtual). Se compilan como *crates* independientes: no ven privados, pero sí la API `pub` de `src/lib.rs` y pueden ejecutar el binario para observar su salida. El contrato del capítulo usa el segundo mecanismo para comprobar los observables de proceso `@s2`–`@s4`.
 
-Un orden razonable para lo que queda: 1) el módulo de test de `@s1` dentro de `src/main.rs`, 2) la carpeta `tests/` con el test de integración de `@s2`–`@s4`. No es obligatorio, pero empezar por el unitario es más simple y te deja ver un rojo y un verde antes de pelearte con lanzar un proceso.
+El orden que elijas depende de esa estructura. Si el helper vive dentro de un binario, empieza con un unitario; si vive en una librería, un test de integración puede ejercer su API pública. En ambos casos, los escenarios de salida, código de salida y `stderr` requieren ejecutar el binario real.
 
 ### Cómo se escribe un test, si nunca has escrito ninguno
 
@@ -805,4 +806,4 @@ Además de los checkpoints formales de [`CHECKPOINTS.md`](https://github.com/Pab
 
 Capítulo 2 — *Programming a Guessing Game*: el primer capítulo de proyecto del libro. Se construye un juego de adivinar un número que ya toca entrada por teclado, una dependencia externa (`rand`), `match` y el manejo de errores con `Result`. Es el primer ejercicio donde el repositorio va a tener que aplicar de verdad su propio estándar de "nada de `.unwrap()` sin justificar".
 
-Pero antes hay una puerta que solo puedes abrir tú: revisa los cuatro escenarios del `.feature` y dime si los apruebas o qué cambiarías. Hasta entonces no se escribe código.
+Antes de abrir el Capítulo 2 hay que resolver las observaciones del code review C5, repetir la batería de verificación y comprobar la ejecución real de CI. Solo entonces se cierra el Capítulo 1.

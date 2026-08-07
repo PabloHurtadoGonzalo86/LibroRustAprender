@@ -76,22 +76,27 @@
    `ae3dcee`, `2bec7f7`): `Cargo.toml` raíz con `resolver = "3"`, `Cargo.lock`,
    `chapters/ch01-getting-started/Cargo.toml` y `src/main.rs`. Compila, y
    `fmt`/`clippy`/`build` pasan.
-3. **Faltan los tests. Es el único bloqueo real ahora mismo.** El árbol del
-   capítulo es `Cargo.toml` + `features/` + `src/` — **no existe `tests/`**, y
-   `cargo test` ejecuta `running 0 tests`. Concretamente:
-   - `@s1` → un módulo `#[cfg(test)]` dentro de `src/main.rs`.
-   - `@s2`–`@s4` → un test de integración en
-     `chapters/ch01-getting-started/tests/`, que la carpeta todavía no existe.
+3. ~~Pablo escribe los tests de los cuatro escenarios.~~ **Hecho,
+   2026-08-07**: `tests/s1_test.rs`–`tests/s4_test.rs` cubren `@s1`–`@s4` y
+   la guarda C4 los reconoce como ejecutables. También pasan localmente
+   `fmt`, `clippy`, `build`, los dos comandos `cargo test` y la propia guarda.
+4. **Resolver las observaciones del code review C5.** El commit `eea68de`
+   corrigió la observación funcional: `print_hello` ya produce el saludo sin
+   recibirlo del llamador. Quedan dos mejoras de claridad y coste que debe
+   decidir Pablo:
+   - `s3_greeting_is_exact` y `s4_greeting_is_exact` no describen lo que
+     afirman (código de salida y `stderr`, respectivamente).
+   - `print_hello` asigna un `String` nuevo en cada llamada aunque el saludo
+     es fijo. Conviene elegir una interfaz prestada o dejar por escrito por
+     qué se requiere propiedad.
 
-   Cómo se escribe un test, si nunca has escrito ninguno, está explicado en la
-   nota del capítulo (§6, "Cómo se escribe un test, si nunca has escrito
-   ninguno"), con las citas del libro oficial.
-4. **Antes de escribir el test de `@s1`, decidir la forma de la función.** Hoy
-   `print_hello` recibe el saludo como parámetro y lo devuelve, así que no se le
-   puede *pedir* el saludo: un test tendría que pasarle el texto y luego afirmar
-   sobre su propia entrada, lo que no comprueba nada. El `.feature` pide *"a
-   function that PRODUCES the greeting"*. Decidirlo antes evita escribir el test
-   dos veces. La decisión y el cambio son de Pablo.
+   El `.expect(...)` de los tests de proceso es aceptable: está en test y da
+   el contexto de un fallo al lanzar el binario. Claude no modifica la
+   solución ni sus pruebas; registra la revisión para que Pablo la resuelva o
+   descarte con una razón explícita.
+5. Tras resolver C5, repetir la batería local y comprobar que los jobs `fmt`,
+   `clippy` y `build & test` se ejecutaron en verde en GitHub Actions (C6).
+   Entonces se podrá cerrar el capítulo (C7) y avanzar al Capítulo 2.
 
 ## Lo que ya no aplica (histórico del paso 2)
 
@@ -105,16 +110,12 @@ partes:
      verlo, y no es que hayas hecho nada mal. **No se comitea.**
    - *Con Cargo, dentro del repositorio* — el crate
      `chapters/ch01-getting-started/`, que sí se comitea y cuyo contrato es el
-     `.feature` ya aprobado. Recuerda: `@s1` va en un test unitario dentro de
-     `src/main.rs`; `@s2`-`@s4` van en un test de integración bajo `tests/`,
-     usando `std::process::Command` y `env!("CARGO_BIN_EXE_ch01-getting-started")`
-     (detalle completo en §6 de la nota del capítulo). Claude no escribe nada
-     de esto — puedes pedirle que te explique un concepto o que revise lo que
-     ya tengas, no que lo resuelva.
-3. **Code review de Claude** contra el `.feature` aprobado y contra los
-   estándares de `README.md` (checkpoint C5) — cuando el ejercicio esté
-   terminado.
-4. **CI en verde** y cierre del capítulo (C6 y C7).
+     `.feature` ya aprobado. La implementación actual separa la lógica en
+     `src/lib.rs` y prueba los cuatro escenarios desde `tests/`; los escenarios
+     que ejecutan el binario usan `std::process::Command` y
+     `env!("CARGO_BIN_EXE_ch01-getting-started")`. Claude no escribe nada de
+     esto — puedes pedirle que te explique un concepto o que revise lo que ya
+     tengas, no que lo resuelva.
 
 ## Aviso importante para el paso 2
 
