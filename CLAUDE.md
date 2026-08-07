@@ -106,6 +106,24 @@ administrador sobre el repositorio, que es el caso de cualquier bot), y sin
 permitir force-push ni borrado de la rama. El cambio queda registrado en
 [`progress/evolucion.md`](./progress/evolucion.md).
 
+**Candado de permisos activo desde el 2026-08-07.** Las dos capas anteriores
+bloquean el *merge*, no la *escritura*: entre que Claude edita un archivo y que
+alguien revisa el PR no había nada. [`.claude/settings.json`](./.claude/settings.json)
+cierra ese hueco denegando, en la propia llamada a la herramienta,
+`Edit(/chapters/**/{src,tests,benches,examples}/**)` y los dos comandos que
+reescriben el fuente sin pasar por `Edit` (`cargo fix` y `cargo clippy --fix`).
+A eso se suma que, de los nueve subagentes de [`.claude/agents/`](./.claude/agents),
+siete no tienen herramientas de escritura, y los dos que sí las tienen no
+tienen `Bash`.
+
+Lo que ese candado **no** cubre, dicho aquí para que nadie confíe de más: no
+gobierna lo que se haga por shell (no hay forma de expresar una denegación por
+ruta para un comando de terminal — la mitigación es que la lista de comandos
+preautorizados es corta y ninguno escribe fuente), no distingue por contenido
+(la regla de no tocar un `.feature` ya `APPROVED` sigue siendo textual), y las
+reglas se leen al arrancar la sesión. El detalle completo, con sus límites, está
+en [`.claude/README.md`](./.claude/README.md).
+
 ### Dónde SÍ puede editar Claude directamente
 
 Fuera de una revisión formal, Claude puede crear o editar sin pedir permiso
@@ -276,6 +294,10 @@ error del compilador que no se ha verificado.
 | `.github/workflows/claude.yml`               | Disparador del bot `@claude`                                         | Para entender cómo se invoca Claude     |
 | `.github/workflows/auto-mejora.yml`          | Ciclo de auto-mejora diario (teoría/spec del siguiente capítulo, mantenimiento de docs) | Para entender el ciclo de auto-mejora |
 | `.github/CODEOWNERS`                         | Pensado para exigir revisión de Pablo en cualquier PR (incluidas las de `@claude`) — no bloquea nada por sí solo, ver "Defensa en profundidad" | Para entender la defensa en profundidad del límite de Claude |
+| `.github/workflows/guard-sensitive-paths.yml`| Etiqueta y avisa (sin bloquear) cuando un PR toca el mandato, los permisos, la CI o un `.feature` | Al revisar un PR marcado `permissions-change` |
+| `.claude/settings.json`                      | Candado técnico: deniega editar el código de los ejercicios y preautoriza los comandos de verificación | Antes de tocar permisos o de dudar por qué algo pide confirmación |
+| `.claude/agents/`                            | Los nueve subagentes adaptados de la plantilla, con sus herramientas acotadas                       | Para invocar uno, o para entender qué puede hacer cada uno |
+| `.claude/README.md`                          | Qué se adoptó de la plantilla, qué se adaptó y cómo, y qué NO se reproduce — con el motivo de cada cosa | Antes de añadir o cambiar un subagente |
 
 ## Por qué no hay un `AGENTS.md` separado
 

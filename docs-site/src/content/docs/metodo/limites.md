@@ -18,6 +18,32 @@ En `LibroRustAprender`, el código de la solución de cada ejercicio lo escribe 
 
 Claude no escribe, no propone como diff y no "arregla por encima" el código de la solución de un ejercicio. Esto aplica igual si se le pide de forma directa — en una conversación interactiva, en un issue de GitHub, o mencionando `@claude` en un pull request de este repositorio. La respuesta correcta en esos casos es explicar el concepto o señalar dónde está el problema, nunca entregar la solución ya escrita.
 
+## La frontera ya no es solo texto
+
+Hasta el 7 de agosto de 2026, todo lo de arriba vivía únicamente como
+instrucción escrita. `CODEOWNERS` y la protección de rama de `main` existían,
+pero bloquean la *fusión*, no la *escritura*: entre que Claude editaba un
+archivo y que alguien revisaba el pull request no había nada que lo impidiera.
+
+Desde entonces hay una capa más, y es técnica. El archivo
+[`.claude/settings.json`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/blob/main/.claude/settings.json)
+deniega la edición de `chapters/**/src/**`, `tests/`, `benches/` y `examples/`
+en la propia llamada a la herramienta, y también los dos comandos de la
+toolchain que reescriben código sin pasar por ella (`cargo fix` y
+`cargo clippy --fix`). A eso se suma que, de los nueve subagentes definidos en
+[`.claude/agents/`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/tree/main/.claude/agents),
+**siete no tienen herramientas de escritura en absoluto**, y los dos que sí las
+tienen —los que redactan las specs Gherkin y las notas de diseño— no tienen
+acceso a la shell, que es la única vía por la que podrían alcanzar el código de
+un ejercicio por otro camino.
+
+Conviene decir también lo que esa capa **no** cubre, para que nadie confíe de
+más: no gobierna lo que se haga por shell (no existe forma de expresar una
+denegación por ruta para un comando de terminal), y no distingue por contenido,
+así que la regla de no modificar un `.feature` ya aprobado sigue dependiendo del
+texto. El detalle completo, con sus límites dichos sin adornos, está en
+[`.claude/README.md`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/blob/main/.claude/README.md).
+
 ## Un mecanismo aparte, no una excepción: referencia después de cerrar
 
 Una vez un capítulo está cerrado del todo (Pablo ya implementó, sus tests están en verde, el review de Claude está resuelto, y el capítulo consta en el histórico), Pablo puede pedir — capítulo a capítulo, nunca de oficio — que Claude escriba una implementación alternativa comentada, a modo de material de estudio. Vive fuera de `chapters/`, como una página más de este sitio de documentación, no como un crate ni una `src/` paralela. La frontera de arriba no se toca: la implementación de Pablo sigue siendo la única que existe dentro de `chapters/*/src/`, la única que compila como parte del ejercicio, y la única que se evalúa contra el `.feature` aprobado.
