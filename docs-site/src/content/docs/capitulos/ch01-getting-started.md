@@ -9,7 +9,11 @@ sidebar:
 >
 > Todas las citas del libro se verificaron descargando esas cinco páginas el **5 de agosto de 2026**. Las citas que no son del libro —libro de `rustup`, Cargo Book, referencia de `rustc`, rust-lang.org— llevan enlace a su propia página oficial y se verificaron igual.
 >
-> Sobre la salida de terminal: **salvo donde se diga explícitamente que es la que muestra el libro**, toda la que aparece aquí se reprodujo en la máquina de este repositorio (Windows 11 Pro, `x86_64-pc-windows-msvc`, `rustc 1.97.1`) antes de escribirla. No hay ni un mensaje del compilador inventado. Donde algo no se pudo verificar, se dice. Dentro de una cita, `[…]` marca texto omitido.
+> Sobre la salida de terminal: **salvo donde se diga explícitamente que es la que muestra el libro**, toda la que aparece aquí se reprodujo ejecutándola antes de escribirla, en la máquina de este repositorio y con esta configuración exacta: **Windows 11 Home (build 26200)**, toolchain **activa y por defecto `stable-x86_64-pc-windows-gnu`**, `rustc 1.94.1 (e408947bf 2026-03-25)` y `cargo 1.94.1 (29ea6fb6a 2026-03-24)`. Esa toolchain importa: esta máquina tiene también instalada `stable-x86_64-pc-windows-msvc`, pero **no enlaza** (§1), así que ninguna salida de esta página viene de ella, y las que dependen de la toolchain lo dicen en el sitio.
+>
+> No hay ni un mensaje del compilador inventado: los textos de error son literales, copiados de la ejecución. Lo que **no** se ha podido reproducir aquí está marcado como tal donde aparece — en concreto, todo lo relativo al archivo `.pdb` de la toolchain MSVC (§3). Donde algo no se pudo verificar, se dice. Dentro de una cita, `[…]` marca texto omitido.
+>
+> Última re-verificación empírica completa: **7 de agosto de 2026**.
 
 El Capítulo 1 es corto de leer y largo de consecuencias: es el capítulo donde este repositorio deja de ser solo texto y pasa a tener un *crate* de Cargo, un workspace y una CI que de verdad compila algo.
 
@@ -56,11 +60,11 @@ Con una consecuencia que conviene tener presente desde ya (literal):
 > The Rust project supports the most recent stable version. When a new stable version is released, the old version reaches its end of life (EOL). This means each version is supported for six weeks.
 
 :::note[Instantánea de versiones, no verdad permanente]
-A **5 de agosto de 2026**, el estable es **Rust 1.97.1** y `rustup` va por **1.29.0** — ambos, los que están instalados en esta máquina.
+A **7 de agosto de 2026**, lo que hay instalado y activo en esta máquina es **Rust 1.94.1** con **`rustup` 1.28.2** — `clippy 0.1.94`, `rustfmt 1.8.0-stable`. Eso no es lo mismo que "la última estable": es simplemente lo que hay, porque esta máquina lleva tiempo sin `rustup update`.
 
-El 1.97.**1** merece una aclaración, porque si no la cadencia de seis semanas parece no cuadrar: es una *point release*, publicada el 16 de julio de 2026 según el [blog oficial](https://blog.rust-lang.org/), fuera del tren regular. La del tren fue la 1.97.0, del 9 de julio. Contando desde ahí, la 1.98.0 cae el **20 de agosto de 2026**, que es lo que anuncia [releases.rs](https://releases.rs/) — o sea, dos semanas después de escribir esto.
+Cuál es la última estable hoy, y cuándo cae la siguiente, hay que mirarlo en las fuentes vivas — el [blog oficial](https://blog.rust-lang.org/) y [releases.rs](https://releases.rs/) —, no en esta página. Conviene saber además que el tren de seis semanas se rompe de vez en cuando con *point releases* fuera de ciclo (las del tipo `x.y.1`), así que ver dos versiones seguidas con menos de seis semanas de diferencia no significa que la cadencia haya cambiado.
 
-Cualquier número de versión de esta página es una foto fechada; las fuentes vivas son esas dos. Lo único verificado *ejecutándolo* aquí es lo que imprime `rustc --version`, más abajo.
+Cualquier número de versión de esta página es una foto fechada **de esta máquina**. Todos ellos se obtuvieron ejecutando `rustc --version`, `cargo --version`, `rustup --version`, `cargo clippy --version` y `cargo fmt --version` aquí; ninguno se copió del blog.
 :::
 
 ### El caso de Windows: el enlazador es el detalle que muerde
@@ -91,9 +95,27 @@ El detalle lo da el [libro de `rustup`](https://rust-lang.github.io/rustup/insta
 
 Es decir: **`rustc` no trae enlazador para el objetivo MSVC**. Invoca el `link.exe` de Visual Studio y usa sus librerías del sistema. Sin ellas, `rustc` se instala perfectamente y luego falla justo al final, al producir el ejecutable.
 
-La alternativa `x86_64-pc-windows-gnu` sí trae el suyo — `rustup` instala con ella el componente `rust-mingw` — y por eso "no additional software is strictly required for basic use". Pero fíjate en la segunda mitad de esa misma cita: eso vale para enlazar programas de **Rust puro**, y deja de bastar en cuanto un *crate* traiga código C. Que es precisamente lo que anticipaba la última frase del párrafo del enlazador. Para este repositorio, que acabará usando *crates* del ecosistema, **MSVC es la elección correcta**, y es la que está montada.
+La alternativa `x86_64-pc-windows-gnu` sí trae el suyo — `rustup` instala con ella el componente `rust-mingw` — y por eso "no additional software is strictly required for basic use". Pero fíjate en la segunda mitad de esa misma cita: eso vale para enlazar programas de **Rust puro**, y deja de bastar en cuanto un *crate* traiga código C. Que es precisamente lo que anticipaba la última frase del párrafo del enlazador. Para este repositorio, que acabará usando *crates* del ecosistema, **MSVC es la elección recomendada** — es lo que dice el libro de `rustup` y lo que `rustup` configura por defecto en Windows. Ahora bien, una cosa es qué recomienda la documentación oficial y otra qué hay montado y activo en esta máquina, que no coinciden.
 
-### Lo que se instaló realmente en esta máquina
+:::caution[El estado real de esta máquina: MSVC instalada, pero rota al enlazar]
+`rustup show` (más abajo) lista **dos** toolchains: `stable-x86_64-pc-windows-gnu`, que es la **activa y por defecto**, y `stable-x86_64-pc-windows-msvc`. La segunda **no puede producir un ejecutable aquí**, por dos averías apiladas:
+
+1. **El `link.exe` que gana en el `PATH` no es el de Visual Studio**, sino el de Git for Windows — `Get-Command link -All` devuelve `C:\Program Files\Git\usr\bin\link.exe`. Al enlazar, `rustc +stable-x86_64-pc-windows-msvc` muere con:
+
+   ```text
+   error: linking with `link.exe` failed: exit code: 1
+     = note: link: extra operand '…rcgu.o'
+             Try 'link --help' for more information.
+   ```
+
+   Pasa igual en Git Bash y en PowerShell.
+
+2. **Falta el Windows SDK.** Forzando el `link.exe` correcto, el enlace sigue fallando con `LINK : fatal error LNK1181: cannot open input file 'kernel32.lib'`: el directorio `C:\Program Files (x86)\Windows Kits\10\Lib` no existe en esta máquina.
+
+Consecuencia práctica: **hoy, aquí, solo compila la toolchain GNU.** Bajo MSVC, `cargo check` pasa (no llega a la fase de enlazado) pero `cargo build`, `cargo run` y `cargo build --release` fallan — que es, literalmente, el caso que advierte el recuadro «`cargo check` verde no garantiza que `cargo build` funcione» de la §4. Para arreglarlo: instalar el Windows SDK desde el Visual Studio Installer (workload «Desarrollo para el escritorio con C++») y poner el `link.exe` de MSVC por delante del de Git en el `PATH`. Mientras tanto, todo lo que esta página muestra como salida reproducida es de la toolchain GNU.
+:::
+
+### Lo que se instaló al principio en esta máquina
 
 El instalador ofreció esta configuración, que se aceptó tal cual:
 
@@ -106,13 +128,15 @@ Current installation options:
   modify PATH variable: yes
 ```
 
+Eso explica el `Default host: x86_64-pc-windows-msvc` que `rustup show` sigue imprimiendo hoy. Lo que ese bloque **no** cuenta es lo que pasó después: se instaló además la toolchain `stable-x86_64-pc-windows-gnu` y quedó como la **activa y por defecto**. El estado de hoy, con las dos toolchains, está en «Comprobación», más abajo — y la de MSVC no enlaza (ver el aviso anterior).
+
 El perfil `default` es relevante porque determina qué herramientas quedan disponibles sin hacer nada más. Según la [documentación de perfiles de rustup](https://rust-lang.github.io/rustup/concepts/profiles.html) (literal):
 
 > The `default` profile includes all of components in the `minimal` profile, and adds `rust-docs`, `rustfmt`, and `clippy`.
 
 Traducido: **`cargo fmt` y `cargo clippy` ya funcionan** sin instalar nada extra. Eso importa porque son dos de los comandos que exige la CI de este repositorio, así que se pueden reproducir en local antes de empujar nada.
 
-Sobre el `PATH`, el propio instalador explica el mecanismo (literal — es lo que imprimió en esta instalación, y coincide con el mensaje `pre_install_msg_win!` del [código fuente de rustup 1.29.0](https://github.com/rust-lang/rustup/blob/1.29.0/src/cli/self_update.rs)):
+Sobre el `PATH`, el propio instalador explica el mecanismo (literal — es lo que imprimió en esta instalación, y coincide con el mensaje `pre_install_msg_win!` del [código fuente de rustup 1.28.2](https://github.com/rust-lang/rustup/blob/1.28.2/src/cli/self_update.rs)):
 
 > This path will then be added to your `PATH` environment variable by modifying the `PATH` registry key at `HKEY_CURRENT_USER\Environment`.
 
@@ -127,8 +151,8 @@ Solo toca el `PATH` **del usuario**, no el de la máquina: no hace falta ser adm
 El libro pide verificar con `rustc --version` y dice que verás algo con el formato `rustc x.y.z (abcabcabc yyyy-mm-dd)`. En esta máquina, ejecutado de verdad:
 
 ```text
-rustc 1.97.1 (8bab26f4f 2026-07-14)
-cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.94.1 (e408947bf 2026-03-25)
+cargo 1.94.1 (29ea6fb6a 2026-03-24)
 ```
 
 Y una vista completa del estado de la instalación, útil cuando algo no cuadra:
@@ -136,19 +160,22 @@ Y una vista completa del estado de la instalación, útil cuando algo no cuadra:
 ```text
 > rustup show
 Default host: x86_64-pc-windows-msvc
-rustup home:  C:\Users\User\.rustup
+rustup home:  C:\Users\vhurt\.rustup
 
 installed toolchains
 --------------------
-stable-x86_64-pc-windows-msvc (active, default)
+stable-x86_64-pc-windows-gnu (active, default)
+stable-x86_64-pc-windows-msvc
 
 active toolchain
 ----------------
-name: stable-x86_64-pc-windows-msvc
+name: stable-x86_64-pc-windows-gnu
 active because: it's the default toolchain
 installed targets:
-  x86_64-pc-windows-msvc
+  x86_64-pc-windows-gnu
 ```
+
+Léelo con cuidado, porque las dos primeras secciones dicen cosas distintas y es fácil confundirlas: `Default host` es el *target triple* que `rustup` eligió al instalar (MSVC, como recomienda su documentación), pero la **toolchain activa** es la GNU — la que responde cuando escribes `cargo` o `rustc` sin `+algo`. Y hay **dos** instaladas, no una.
 
 ### Tres comandos de `rustup` que vas a usar
 
@@ -182,7 +209,7 @@ El libro sugiere un directorio `projects` en el home y, dentro, uno por proyecto
 
 > It doesn't matter to Rust where your code lives, but for the exercises and projects in this book, we suggest making a _projects_ directory in your home directory and keeping all your projects there.
 
-Esta primera parte se hace **fuera del repositorio**, en un directorio temporal cualquiera. Es deliberado: la versión compilada a mano con `rustc` es un ejercicio de una sola vez para ver el compilador desnudo; lo que se comitea es la versión con Cargo (§4). Ni `main.exe` ni `main.pdb` deben acabar en el repositorio.
+Esta primera parte se hace **fuera del repositorio**, en un directorio temporal cualquiera. Es deliberado: la versión compilada a mano con `rustc` es un ejercicio de una sola vez para ver el compilador desnudo; lo que se comitea es la versión con Cargo (§4). Ni el `main.exe` ni —si tu toolchain lo genera, que la activa aquí no— el `main.pdb` deben acabar en el repositorio.
 
 ### El nombre del archivo
 
@@ -271,7 +298,7 @@ error: expected `;`, found `println`
 error: aborting due to 1 previous error
 ```
 
-Fíjate en la forma de los dos mensajes: el compilador señala la posición exacta, explica qué esperaba y **propone el arreglo**. Esto es lo que el Capítulo 0 anticipaba sobre aprender a leer los errores de `rustc`. Merece la pena provocarlos a propósito una vez.
+Fíjate en la forma de los tres mensajes: el compilador señala la posición exacta, explica qué esperaba y **propone el arreglo**. Esto es lo que el Capítulo 0 anticipaba sobre aprender a leer los errores de `rustc`. Merece la pena provocarlos a propósito una vez.
 
 :::tip[Sobre la indentación]
 Revisiones antiguas del libro decían explícitamente *"Rust style is to indent with four spaces, not a tab"* — todavía puede leerse en la [versión archivada de la 1.60.0](https://doc.rust-lang.org/1.60.0/book/ch01-02-hello-world.html). **Esa frase ya no está en la página actual**: se buscó y no aparece. Lo que sí dice hoy es que uses `rustfmt` (literal):
@@ -297,18 +324,41 @@ Hello, world!
 
 `rustc` deja los artefactos en el directorio actual ([referencia de rustc](https://doc.rust-lang.org/rustc/command-line-arguments.html), literal: *"Output files are written to the current directory unless the `--out-dir` flag is used."*).
 
-En Windows salen **tres** archivos, no dos. El libro (literal):
+El libro dice que en Windows salen **tres** archivos, no dos (literal):
 
 > This shows the source code file with the _.rs_ extension, the executable file (_main.exe_ on Windows, but _main_ on all other platforms), and, when using Windows, a file containing debugging information with the _.pdb_ extension.
 
-Reproducido en esta máquina, el listado tras compilar era exactamente `probe.exe`, `probe.pdb` y `probe.rs`.
+Eso depende de la toolchain, y en esta máquina **no se cumple**. Con la toolchain activa aquí (`stable-x86_64-pc-windows-gnu`), el listado tras `rustc probe.rs` es de **dos** archivos:
 
-Ese `.pdb` no es "cosa de Windows" en general, sino **de la toolchain MSVC**: lo emite el enlazador de Visual Studio. Con la toolchain GNU no aparecería — la [documentación de `-C split-debuginfo`](https://doc.rust-lang.org/rustc/codegen-options/index.html#split-debuginfo) documenta `packed` (archivo `*.pdb` aparte) como el valor por defecto en Windows MSVC y macOS, y `off` como el de `windows-gnu`. Por eso el `.gitignore` de este repositorio ya ignora `*.pdb`.
+```text
+probe.exe
+probe.rs
+```
 
-:::note[Un matiz que es fácil contar mal]
-Sería cómodo decir que el `.pdb` "es la información de depuración de tu programa", pero medido aquí no cuadra: `rustc` sin flags compila con `-C debuginfo=0`, es decir **sin generar información de depuración de Rust**, y aun así el `.pdb` aparece y ocupa 1.282.048 bytes. Compilando con `-C debuginfo=2` crece solo hasta 1.298.432 — unos 16 KB más.
+**No hay `.pdb`, y no lo va a haber.** Ese `.pdb` no es "cosa de Windows" en general, sino **de la toolchain MSVC**: lo emite el enlazador de Visual Studio. La [documentación de `-C split-debuginfo`](https://doc.rust-lang.org/rustc/codegen-options/index.html#split-debuginfo) da `packed` (archivo `*.pdb` aparte) como valor por defecto en Windows MSVC y macOS, y `off` como el de `windows-gnu`; con `off`, la información de depuración va **dentro del `.exe`**. Comprobado aquí en los cuatro sitios donde podría aparecer: `rustc probe.rs`, `rustc -C debuginfo=2 probe.rs`, `target/debug/` y `target/release/` tras `cargo build` — ningún `.pdb` en ninguno.
 
-O sea: el archivo lo produce el enlazador MSVC en cualquier caso, y lo que controla `split-debuginfo` es **dónde va la información de depuración de Rust cuando sí se genera**, no si el `.pdb` existe. (De hecho `-C split-debuginfo=off` ni siquiera se puede usar aquí: `error: -Csplit-debuginfo=off is unstable on this platform`.)
+Si algún día compilas con MSVC sí verás los tres archivos. El `.gitignore` de este repositorio ignora `*.pdb` por eso: hoy no tiene nada que ignorar con la toolchain activa, pero lo tendrá el día que se cambie a MSVC o se compile en otra máquina.
+
+:::note[Un matiz que es fácil contar mal, y que depende de la toolchain]
+`rustc` sin flags compila con `-C debuginfo=0` — verificado aquí con `rustc -C help`:
+
+```text
+    -C                 debuginfo=val -- debug info emission level (0-2, none, line-directives-only, line-tables-only, limited, or full; default: 0)
+```
+
+Con la toolchain **GNU** (la activa aquí) eso se nota dentro del propio ejecutable, porque no hay `.pdb` que mirar: para un `main.rs` de 45 bytes, `rustc probe.rs` dio un `probe.exe` de 2.151.011 bytes y `rustc -C debuginfo=2 probe.rs` uno de 2.157.335 — unos 6 KB más, en el mismo archivo. Es exactamente el comportamiento de `split-debuginfo=off`. (Los tamaños exactos dependen del fuente; lo que importa es *dónde* crece.)
+
+Con la toolchain **MSVC** la historia es distinta: el `.pdb` lo produce el enlazador de Visual Studio en cualquier caso, se genere información de depuración de Rust o no, y lo que decide `split-debuginfo` es **dónde va esa información cuando sí se genera**, no si el `.pdb` existe. Eso **no se ha podido medir en esta máquina** — la toolchain MSVC no enlaza aquí (ver el aviso de la §1) —, así que esta nota no da tamaños de `.pdb`: sería inventarlos.
+
+Y cuidado con `-C split-debuginfo`, porque el resultado **se invierte** según la toolchain. Medido aquí:
+
+| Comando | Toolchain | Resultado |
+| --- | --- | --- |
+| `rustc -C split-debuginfo=off probe.rs` | GNU (la activa) | compila, exit **0** |
+| `rustc -C split-debuginfo=packed probe.rs` | GNU (la activa) | ``error: `-Csplit-debuginfo=packed` is unstable on this platform`` · exit 1 |
+| `rustc +stable-x86_64-pc-windows-msvc -C split-debuginfo=off probe.rs` | MSVC | ``error: `-Csplit-debuginfo=off` is unstable on this platform`` · exit 1 |
+
+Los acentos graves que rodean el flag salen en el mensaje real del compilador; no son formato de esta página.
 :::
 
 El libro cierra la sección apuntando al siguiente paso (literal):
@@ -329,7 +379,7 @@ A partir de aquí el libro asume Cargo siempre, y este repositorio también.
 
 ### `cargo new`
 
-Salida real de esta máquina con cargo 1.97.1:
+Salida real de esta máquina con `cargo 1.94.1`, toolchain `stable-x86_64-pc-windows-gnu` (los tiempos varían en cada ejecución; los de aquí son de una corrida concreta, no una constante):
 
 ```text
 > cargo new hello_cargo
@@ -532,7 +582,7 @@ warning: virtual workspace defaulting to `resolver = "1"` despite one or more wo
   = note: for more details see https://doc.rust-lang.org/cargo/reference/resolver.html#resolver-versions
 ```
 
-Es un aviso, no un error — el build continúa. Pero un repositorio que presume de cero warnings no debería convivir con él: la raíz llevará `resolver = "3"`.
+Es un aviso, no un error — el build continúa (exit 0, verificado con la toolchain GNU; bajo MSVC el aviso sale exactamente igual, pero el build muere después, en el enlazador roto de esta máquina). Pero un repositorio que presume de cero warnings no debería convivir con él: la raíz llevará `resolver = "3"`.
 
 ### El orden importa: cómo NO romper la CI
 
