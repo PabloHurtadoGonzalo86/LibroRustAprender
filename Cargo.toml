@@ -1,0 +1,3 @@
+[workspace]
+members = ["chapters/ch01-getting-started"]
+resolver = "3"
