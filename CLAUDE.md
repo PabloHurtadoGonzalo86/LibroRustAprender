@@ -255,7 +255,49 @@ su sección *See also*.
 No se usa ningún runner de BDD (nada de `cucumber-rs` ni similar): cada
 escenario `@sN` del `.feature` se traduce a mano a un test de Rust cuyo
 nombre deja claro qué escenario cubre. Esa correspondencia @s → test es
-justo lo que Claude revisa en el checkpoint C4 de `CHECKPOINTS.md`.
+justo lo que Claude revisa en el checkpoint C4 de `CHECKPOINTS.md`, y desde
+el 2026-08-07 la hace cumplir además la guarda
+[`.github/scripts/verificar-cobertura-c4.sh`](./.github/scripts/verificar-cobertura-c4.sh),
+que corre como último step de la CI.
+
+### Cómo se escribe un escenario
+
+Los `.feature` van **en inglés** (la teoría y el resto de la documentación, en
+español). Reglas, las dos primeras tomadas de la plantilla y el resto
+observadas en su ejemplo de Rust:
+
+1. **Un solo `When` por escenario.** Si hacen falta dos acciones, son dos
+   escenarios. Un fallo tiene que decir cuál de los dos observables se rompió.
+2. **Sin detalles de implementación en los `Scenario`.** Nada de nombres de
+   función, firmas, tipos ni estructuras de datos: eso es lo que Pablo tiene
+   que decidir, y ponerlo en el contrato sería resolverle el ejercicio en otro
+   formato. Si un escenario solo se puede expresar nombrando una API, hay que
+   subirlo de nivel de abstracción. **Esta regla aplica a los `Scenario`, no a
+   la cabecera de comentarios**, que sí puede —y suele— explicar el porqué del
+   diseño; esa cabecera no es vinculante y así lo dice.
+3. **Un `Given` inicial que fije el estado** del que parte el escenario, aunque
+   sea trivial ("the exercise binary has been built").
+4. **Código de salida exacto**, nunca "distinto de cero".
+5. **Los errores se separan por causa**, un escenario por cada una — no un
+   escenario "falla" genérico.
+6. La descripción del `Feature` lleva **dos o tres líneas** explicando el
+   porqué del ejercicio, no solo el qué.
+
+### Tres convenciones propias, que la plantilla no tiene
+
+Salieron del `.feature` del Capítulo 1 y conviene mantenerlas:
+
+- **El sello de aprobación vive dentro del propio contrato**, en la cabecera:
+  `Status: APPROVED by Pablo on YYYY-MM-DD`. No en un archivo aparte que se
+  pueda desincronizar. Esa línea es también la que consulta la guarda de la CI
+  para decidir si exige cobertura o no.
+- **Separación explícita entre lo vinculante y lo que no lo es**: los
+  escenarios `@sN` obligan; la descripción del `Feature` y los comentarios son
+  razonamiento, no contrato. Dicho por escrito dentro del archivo.
+- **Si un ejercicio no tiene casos de error, se dice por escrito.** C4 exige
+  que los casos límite tengan test; dejar la casilla en blanco es ambiguo, y
+  declarar "este ejercicio no tiene rutas de error, y este es el motivo" la
+  responde.
 
 ## Estándares de código (resumen — el detalle está en README.md)
 
