@@ -29,9 +29,9 @@ de Rust sobre mutabilidad, errores y tipos.
 
 La spec propuesta vive en
 [`chapters/ch02-guessing-game/features/guessing_game.feature`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/blob/main/chapters/ch02-guessing-game/features/guessing_game.feature).
-Está marcada como **PROPOSED**: revísala y apruébala o corrígela antes de que
-exista código. Ese checkpoint C2 evita que la implementación decida por
-accidente qué debe hacer el programa.
+Pablo la aprobó el **7 de agosto de 2026**: el checkpoint C2 está cerrado y
+los seis escenarios son vinculantes. La implementación puede empezar, pero el
+código y sus tests los escribe Pablo; Claude revisará el resultado después.
 
 El contrato separa seis observables:
 
@@ -177,14 +177,12 @@ rompería el propio juego.
 5. Ejecutar formato, Clippy, build, ambos grupos de tests y la guarda C4; luego
    pedir el review C5.
 
-## Para aprobar el contrato
-
-Confirma si aceptas estos puntos, o indica qué cambiar:
+## Contrato aprobado: qué se mantiene fijo
 
 - Los mensajes observables se conservan en inglés, como en el libro.
 - La entrada no numérica no muestra feedback de comparación y permite seguir.
 - EOF termina con código `0`, en vez de producir un bucle o un *panic*.
 - La spec no fuerza un API de `rand` ni una técnica de aleatoriedad.
 
-Cuando lo apruebes se marcará `APPROVED`; solo entonces podrás empezar la
-implementación del juego.
+El siguiente hito es C3: la implementación de Pablo y sus tests. Después se
+hará la revisión estricta C5 y la verificación C6 en GitHub Actions.

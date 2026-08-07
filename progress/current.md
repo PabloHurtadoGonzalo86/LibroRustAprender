@@ -1,11 +1,11 @@
 # Sesión actual
 
 - **Capítulo en curso:** Capítulo 2 — *Programming a Guessing Game*.
-- **Fase:** teoría y contrato de aceptación propuesto (C1 y C2).
+- **Fase:** implementación de Pablo (C3).
 - **Estado:** el Capítulo 1 está cerrado desde el 2026-08-07; no queda código
   de ejercicio pendiente en él. Para el Capítulo 2 existe teoría verificada y
-  una spec Gherkin en estado `PROPOSED`; Pablo debe aprobarla o corregirla
-  antes de que exista cualquier código bajo `chapters/ch02-guessing-game/`.
+  una spec Gherkin `APPROVED` por Pablo el 2026-08-07; ya puede existir código
+  bajo `chapters/ch02-guessing-game/`, escrito exclusivamente por Pablo.
 
 ## Qué está hecho
 
@@ -20,22 +20,22 @@
   documentación oficial actual de `rand`. La comparación entre el `rand 0.8.5`
   de los listados del libro y el API actual `rand 0.10.2` está documentada para
   no mezclar accidentalmente ambos APIs durante la implementación.
-- **Contrato propuesto.**
+- **Contrato aprobado.** Pablo aprobó explícitamente los seis escenarios de
+  `guessing_game.feature` el 2026-08-07; C2 queda cerrado y el archivo conserva
+  el sello de aprobación dentro de su cabecera.
+
+  La spec en
   `chapters/ch02-guessing-game/features/guessing_game.feature` define los
   observables del juego, incluidos entrada inválida y EOF, sin prescribir la
-  estructura del código ni marcar la spec como aprobada.
+  estructura del código ni una API concreta de `rand`.
 
 ## Qué falta, y en qué orden
 
-1. **Pablo revisa y aprueba (o corrige) la spec Gherkin propuesta.** Esta es la
-   puerta C2 obligatoria. Los escenarios son un contrato de comportamiento, no
-   una solución: si cambias un requisito ahora, se corrige antes de escribir
-   Rust, que es el momento barato para hacerlo.
-2. **Pablo implementa el juego y sus tests.** Claude no crea ni modifica
+1. **Pablo implementa el juego y sus tests.** Claude no crea ni modifica
    `src/` ni `tests/` del ejercicio. Antes de escribir la primera línea habrá
    que añadir el miembro del capítulo al workspace junto con su primer
    `src/main.rs` en el mismo commit para no romper la CI.
-3. **Code review C5, CI C6 y cierre C7.** Cuando el juego exista, Claude lo
+2. **Code review C5, CI C6 y cierre C7.** Cuando el juego exista, Claude lo
    revisará contra la spec aprobada; después se comprobarán la batería local,
    los jobs de GitHub Actions y la documentación de cierre.
 

@@ -1,9 +1,9 @@
 # Chapter 2 — Programming a Guessing Game
 # Acceptance contract for the command-line guessing-game exercise.
 #
-# Status: PROPOSED on 2026-08-07 — awaiting Pablo's explicit approval
-# (checkpoint C2 of CHECKPOINTS.md). This is NOT an approved contract and no
-# solution code may exist until Pablo accepts it as written or revises it.
+# Status: APPROVED by Pablo on 2026-08-07 (checkpoint C2 of CHECKPOINTS.md).
+# The six scenarios below are now binding. Pablo may implement the exercise;
+# Claude still never writes or edits the solution code or its tests.
 #
 # ---------------------------------------------------------------------------
 # What is binding, and what is not
