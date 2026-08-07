@@ -13,22 +13,24 @@ añade como entrada nueva.
 
 ## Entradas
 
-- **2026-08-07** — Adoptadas dos piezas más de la plantilla, ambas
-  adaptadas:  y
-  . El guardián de rutas sensibles conserva íntegro el
-  mecanismo del original (etiquetar el PR con  y dejar un
-  aviso, **sin bloquear** — el bloqueo real sigue siendo CODEOWNERS + la
-  protección de rama) y cambia la lista de rutas por las que gobiernan a Claude
-  aquí: , , ,
-  ,  y cualquier  de un capítulo. Usa
-   a propósito, para que corra siempre la versión de
-   y un PR no pueda neutralizarlo desde su propia rama; no hace checkout
-  ni ejecuta código del PR. El  conserva el criterio del
-  original (UTF-8, LF, newline final, sin espacios finales salvo en Markdown) y
-  cambia la parte por lenguaje: 4 espacios para Rust, que es el valor por
-  defecto de rustfmt — no compite con , que sigue siendo la
-  autoridad, solo hace que el archivo nazca cerca de lo que rustfmt dejará.
-  Commit directo, sin PR.
+- **2026-08-07** — Adoptadas dos piezas más de la plantilla, ambas adaptadas:
+  `.github/workflows/guard-sensitive-paths.yml` y `.editorconfig` (commit
+  `404ef95`). El guardián de rutas sensibles conserva íntegro el mecanismo del
+  original —etiquetar el PR con `permissions-change` y dejar un aviso en el
+  summary, **sin bloquear**; el bloqueo real sigue siendo CODEOWNERS más la
+  protección de rama— y cambia la lista de rutas por las que gobiernan a Claude
+  aquí: `.github/workflows/`, `.github/CODEOWNERS`, `.claude/`, `CLAUDE.md`,
+  `CHECKPOINTS.md` y cualquier `.feature` de un capítulo. Se conserva
+  `pull_request_target` del original, y por el mismo motivo: así corre siempre
+  la versión que está en `main`, de forma que un PR no puede neutralizar al
+  guardián desde su propia rama; no hace checkout ni ejecuta código del PR. Se
+  conserva también el `previous_filename`, sin el cual un simple rename de una
+  ruta sensible escaparía. El `.editorconfig` conserva el criterio del original
+  (UTF-8, LF, newline final, sin espacios finales salvo en Markdown, 2 espacios
+  por defecto) y cambia la parte por lenguaje: 4 espacios para Rust, que es el
+  valor por defecto de rustfmt. No compite con `cargo fmt` —que sigue siendo la
+  autoridad y lo que exige la CI—, solo hace que el archivo nazca cerca de lo
+  que rustfmt va a dejar. Commit directo, sin PR.
 
 - **2026-08-07** — Añadido `.gitattributes` (commit `15ff6b0`), adaptado del de
   `TemplateSSDUncleBob` (Cenit Digital, MIT): se conserva su criterio —LF por
