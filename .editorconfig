@@ -1,0 +1,43 @@
+# Adaptado del .editorconfig de TemplateSSDUncleBob (Cenit Digital, MIT).
+#
+# Se conserva su criterio general (UTF-8, LF, newline final, sin espacios al
+# final salvo en Markdown) y se cambia la parte por lenguaje: allí Python e
+# indentación de 2; aquí manda Rust, y el resto son Markdown, YAML/JSON y el
+# sitio Astro.
+#
+# Sobre el solape con `cargo fmt`: no hay conflicto, porque hacen cosas
+# distintas en momentos distintos. `cargo fmt` reformatea el archivo entero
+# cuando se ejecuta, y es lo que exige la CI — es la autoridad sobre el estilo
+# de Rust. Esto solo le dice al editor qué teclear mientras escribes, para que
+# el archivo ya nazca cerca de lo que `cargo fmt` va a dejar. Los valores de
+# Rust de aquí (4 espacios, LF, newline final) son los que rustfmt aplica por
+# defecto, así que apuntan en la misma dirección.
+#
+# Complementa a `.gitattributes`, no lo sustituye: aquel gobierna qué guarda
+# Git; este, qué escribe tu editor.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Rust: 4 espacios, que es el valor por defecto de rustfmt.
+[*.rs]
+indent_size = 4
+
+# En Markdown, dos espacios al final son un salto de línea con significado.
+[*.md]
+trim_trailing_whitespace = false
+
+# Gherkin: son los contratos de los ejercicios. 2 espacios, como el resto.
+[*.feature]
+indent_size = 2
+
+# Scripts de Windows: CRLF, coherente con .gitattributes.
+[*.{ps1,bat,cmd}]
+end_of_line = crlf

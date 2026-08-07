@@ -1,0 +1,88 @@
+name: Guardián de rutas sensibles
+
+# Adaptado de `guard-sensitive-paths.yml` de TemplateSSDUncleBob (Cenit Digital,
+# MIT). Se conserva íntegro el mecanismo —etiquetar y avisar, sin bloquear— y se
+# cambia la lista de rutas sensibles por las que gobiernan a Claude en ESTE
+# repositorio.
+#
+# Qué hace: en cada PR, si se tocan rutas que gobiernan lo que Claude puede
+# hacer, etiqueta el PR con `permissions-change` y deja un aviso prominente para
+# que la revisión humana no lo pase por alto.
+#
+# NO bloquea (no falla el check): el bloqueo real lo hacen CODEOWNERS y la
+# protección de rama de `main` (ver la sección "Defensa en profundidad" de
+# CLAUDE.md). Este job es la señal de visibilidad que convierte esa defensa en
+# algo que se ve de un vistazo, en vez de depender de que el revisor se fije en
+# la lista de archivos.
+#
+# Por qué importa aquí en concreto: la regla innegociable de este repositorio es
+# que Claude nunca escribe el código de solución de un ejercicio. Esa regla vive
+# en CLAUDE.md, en .claude/settings.json y en estos workflows. Un PR que afloje
+# cualquiera de los tres debe saltar a la vista.
+#
+# Usa `pull_request_target` A PROPÓSITO: así corre la versión de este guardián
+# que está en `main` (un PR no puede neutralizarlo desde su propia rama) y tiene
+# permiso de escritura para etiquetar incluso PRs desde forks. SEGURIDAD: este
+# job NO hace checkout ni ejecuta el código del PR — solo lista nombres de
+# ficheros por API y aplica una etiqueta, así que no hay riesgo de ejecución de
+# código no confiable.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write # crear/aplicar etiquetas
+
+concurrency:
+  group: guard-sensitive-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  flag:
+    name: Marcar cambios en rutas sensibles
+    runs-on: ubuntu-latest
+    steps:
+      - name: Detectar rutas sensibles y etiquetar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # Incluye previous_filename: un RENAME de una ruta sensible reporta
+          # solo la ruta nueva en .filename — sin esto, mover el mandato, la CI
+          # o los permisos escaparía al guardián.
+          files="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')"
+          # Rutas sensibles de ESTE repositorio:
+          #   .github/workflows/  — la CI y los bots (incluido este guardián)
+          #   .github/CODEOWNERS  — quién tiene que revisar
+          #   .claude/            — permisos y subagentes de Claude
+          #   CLAUDE.md           — el mandato: la regla innegociable vive ahí
+          #   CHECKPOINTS.md      — el criterio de cierre de capítulo
+          #   chapters/**/features/*.feature — los contratos ya aprobados
+          sensitive="$(printf '%s\n' "$files" | grep -E '^(\.github/workflows/|\.github/CODEOWNERS$|\.claude/|CLAUDE\.md$|CHECKPOINTS\.md$|chapters/.*/features/.*\.feature$)' || true)"
+          if [ -z "$sensitive" ]; then
+            echo "Sin rutas sensibles tocadas en este PR."
+            echo "- Sin rutas sensibles en este PR." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "::warning title=Cambio en rutas sensibles::Este PR toca el mandato, los permisos de Claude, la CI o un contrato Gherkin aprobado. Requiere revisión reforzada (ver CLAUDE.md, 'Defensa en profundidad')."
+          {
+            echo "## ⚠️ Rutas sensibles modificadas"
+            echo ""
+            echo "Este PR toca ficheros que gobiernan lo que Claude puede hacer en este repositorio, o un contrato Gherkin ya aprobado. Revísalo con especial atención — ver la sección «Defensa en profundidad» de \`CLAUDE.md\`:"
+            echo ""
+            printf '%s\n' "$sensitive" | while IFS= read -r f; do echo "- $f"; done
+          } >> "$GITHUB_STEP_SUMMARY"
+          # Etiquetar vía la API REST: `gh api` NO necesita contexto git local.
+          # En pull_request_target no hacemos checkout, así que `gh pr edit` /
+          # `gh label create` sin --repo fallarían con "not a git repository".
+          # No bloqueante por diseño.
+          gh label create permissions-change --repo "$REPO" --color b60205 \
+            --description "El PR toca el mandato, los permisos de Claude, la CI o un .feature aprobado: requiere revisión reforzada" --force || true
+          gh api -X POST "repos/$REPO/issues/$PR/labels" -f "labels[]=permissions-change" >/dev/null \
+            || echo "::warning::No se pudo aplicar la etiqueta permissions-change; revísalo manualmente."
+          exit 0
