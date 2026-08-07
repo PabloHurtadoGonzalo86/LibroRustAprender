@@ -13,6 +13,19 @@ añade como entrada nueva.
 
 ## Entradas
 
+- **2026-08-07** — Creado `LICENSE-THIRD-PARTY` y añadida la referencia
+  cruzada en la sección de licencia del `README.md`. **Es una obligación legal,
+  no una cortesía**: la plantilla de la que deriva buena parte del material de
+  metodología de este repositorio (los nueve subagentes, el guardián de rutas
+  sensibles, el `.editorconfig` y el `.gitattributes`) está bajo licencia MIT,
+  y esa licencia exige literalmente que *"the above copyright notice and this
+  permission notice shall be included in all copies or substantial portions of
+  the Software"*. El archivo lista qué parte deriva de qué, ancla la
+  atribución al commit exacto del origen (`695e87e`), y reproduce el texto
+  íntegro de la licencia. Añadidos también al `.gitignore` cuatro bloques que
+  faltaban (`.env*` con su excepción, logs, `*.tsbuildinfo` de `docs-site/`, y
+  `Thumbs.db`/`desktop.ini` de Windows). Commit directo, sin PR.
+
 - **2026-08-07** — Añadida la **guarda de cobertura C4** como último step de
   `ci.yml` (`.github/scripts/verificar-cobertura-c4.sh`). Motivo: la CI podía
   pasar en verde sin haber comprobado nada. Ocurrió de verdad — el Capítulo 1

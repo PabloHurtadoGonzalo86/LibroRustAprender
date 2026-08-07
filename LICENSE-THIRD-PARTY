@@ -1,0 +1,80 @@
+Licencias de terceros
+=====================
+
+Este repositorio incluye material derivado de proyectos de terceros. La
+licencia propia de LibroRustAprender (doble MIT / Apache-2.0, ver LICENSE-MIT y
+LICENSE-APACHE) cubre el material original; lo que se lista aquí conserva la
+licencia de su origen, y esa licencia se reproduce íntegra más abajo tal y como
+ella misma exige.
+
+
+TemplateSSDUncleBob — Cenit Digital
+-----------------------------------
+
+Origen: https://github.com/Cenit-Digital/TemplateSSDUncleBob
+Anclado al commit: 695e87ead499cffc5e7a1800efee8d13f8190196
+Licencia: MIT
+
+Partes de este repositorio derivadas de esa plantilla, a fecha 2026-08-07:
+
+  .claude/agents/*.md            Los nueve subagentes. Adaptados: se conserva
+                                 el rol y buena parte de la estructura de cada
+                                 prompt original, reescritos para un
+                                 repositorio de aprendizaje de Rust en el que
+                                 el código de los ejercicios lo escribe una
+                                 persona. Ver .claude/README.md para el detalle
+                                 de qué cambió en cada uno y por qué.
+
+  .claude/settings.json          Adaptado. Se conserva el mecanismo
+                                 (permissions con allow/deny) y se cambian por
+                                 completo las rutas y los comandos.
+
+  .github/workflows/             Adaptado. El mecanismo es el del original
+    guard-sensitive-paths.yml    —etiquetar y avisar sin bloquear,
+                                 pull_request_target para que no se pueda
+                                 neutralizar desde la rama del PR, y el uso de
+                                 previous_filename para que un rename no
+                                 escape— con la lista de rutas sensibles
+                                 cambiada por las de este repositorio.
+
+  .editorconfig                  Adaptado. Mismo criterio (UTF-8, LF, newline
+                                 final, sin espacios finales salvo en
+                                 Markdown); cambian las reglas por lenguaje.
+
+  .gitattributes                 Adaptado. Mismo criterio (LF por defecto,
+                                 CRLF solo para scripts de Windows); cambia la
+                                 lista de extensiones.
+
+  CHECKPOINTS.md                 Inspirado en la disciplina de checkpoints de
+  CLAUDE.md                      la plantilla, y en su ciclo de auto-mejora.
+  .github/workflows/             Escritos de cero para este repositorio, pero
+    auto-mejora.yml              su concepto viene de ahí y así queda dicho.
+
+Lo que este repositorio NO adopta de esa plantilla, y por qué, está
+documentado en .claude/README.md y en la sección "El rol de Claude aquí" de
+CLAUDE.md. Un espejo íntegro y sin adaptar de la plantilla original está
+publicado en https://github.com/PabloHurtadoGonzalo86/TemplateSSDUncleBob
+
+Texto íntegro de la licencia, según exige su propia cláusula de atribución:
+
+    MIT License
+
+    Copyright (c) 2026 Cenit Digital
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.

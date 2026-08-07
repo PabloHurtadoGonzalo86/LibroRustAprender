@@ -699,6 +699,51 @@ Rust tiene dos sitios donde viven los tests, y para un *crate* que solo es binar
 
 Si te sirve de ayuda para no bloquearte por dónde empezar, un orden razonable de archivos (no de código) es: 1) los dos `Cargo.toml` del árbol de más arriba, 2) `src/main.rs` con su módulo de test para `@s1`, 3) el contenido de `tests/` para `@s2`–`@s4`. No es una secuencia obligatoria — es solo una que no te deja compilando en falso a mitad de camino.
 
+### Cómo se escribe un test, si nunca has escrito ninguno
+
+El libro no llega a los tests hasta el Capítulo 11, así que esto es lo mínimo para no ir a ciegas. Todo lo de aquí son **características del lenguaje**, citadas de la documentación oficial — no es la solución del ejercicio, que sigue siendo tuya.
+
+**Un test es una función normal con un atributo encima.** El libro ([ch11-01](https://doc.rust-lang.org/book/ch11-01-writing-tests.html), literal):
+
+> At its simplest, a test in Rust is a function that's annotated with the `test` attribute. […] To change a function into a test function, add `#[test]` on the line before `fn`.
+
+`cargo test` las encuentra solas. Si la función termina sin entrar en pánico, el test pasa; si algo dentro revienta, falla.
+
+**Para comprobar cosas se usan macros de aserción.** Las dos que necesitas aquí, y por qué elegir una u otra (literal, misma página):
+
+> These macros compare two arguments for equality or inequality, respectively. They'll also print the two values if the assertion fails, which makes it easier to see _why_ the test failed; conversely, the `assert!` macro only indicates that it got a `false` value for the `==` expression, without printing the values.
+
+Es decir: `assert_eq!` te enseña qué salió y qué esperabas; `assert!` solo te dice que dio falso. Para un escenario que compara texto exacto, la primera te ahorra tiempo de depuración.
+
+**Los dos sitios se escriben distinto**, y esta tabla es la parte que más confunde:
+
+| | Test unitario (`@s1`) | Test de integración (`@s2`–`@s4`) |
+| --- | --- | --- |
+| Dónde vive | dentro de `src/main.rs` | un archivo nuevo dentro de `tests/` |
+| ¿Lleva `#[cfg(test)]`? | **Sí**, obligatorio | **No**, no hace falta |
+| ¿Va envuelto en `mod tests`? | Sí | No, las funciones van sueltas |
+| ¿Ve lo que hay en `main.rs`? | Sí, con `use super::*;` | **No, nunca** |
+
+El `#[cfg(test)]` va delante de `mod tests { … }` y significa "compila esto solo al ejecutar tests", para que no acabe en el binario. Dentro hace falta `use super::*;`, y el libro explica por qué (literal):
+
+> Because the `tests` module is an inner module, we need to bring the code under test in the outer module into the scope of the inner module.
+
+En `tests/` no hace falta nada de eso ([ch11-03](https://doc.rust-lang.org/book/ch11-03-test-organization.html), literal):
+
+> We don't need to annotate any code in _tests/integration_test.rs_ with `#[cfg(test)]`. Cargo treats the _tests_ directory specially and compiles files in this directory only when we run `cargo test`.
+
+:::tip[Y aquí está el porqué de todo el diseño de este ejercicio]
+La última fila de la tabla no es un detalle: es lo que obliga a que `@s2`–`@s4` lancen el ejecutable en vez de llamar a tu función. El libro lo dice sin rodeos ([ch11-03](https://doc.rust-lang.org/book/ch11-03-test-organization.html), literal):
+
+> If our project is a binary crate that only contains a _src/main.rs_ file and doesn't have a _src/lib.rs_ file, we can't create integration tests in the _tests_ directory and bring functions defined in the _src/main.rs_ file into scope with a `use` statement. Only library crates expose functions that other crates can use; binary crates are meant to be run on their own.
+
+Por eso el mapa de más arriba manda `@s1` a un test unitario (el único sitio desde el que se ve tu función) y `@s2`–`@s4` a un test de integración que **ejecuta el binario como un proceso**. No es un capricho de la spec: es una limitación real de Rust, y el `std::process::Command` de la sección siguiente es la forma de rodearla.
+:::
+
+**Para ejecutarlos**: `cargo test` a secas los corre todos. `cargo test s1` corre solo los que lleven `s1` en el nombre — útil mientras trabajas en un escenario concreto.
+
+Y un apunte que conviene tener presente desde el primer test: `cargo test` **sale en verde si no hay ningún test que ejecutar** (imprime `running 0 tests` y termina con éxito). Por eso la CI de este repositorio tiene una guarda aparte que exige que cada `@sN` tenga su test — el detalle está en [`CHECKPOINTS.md`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/blob/main/CHECKPOINTS.md), checkpoint C4.
+
 Para lo segundo hacen falta dos cosas de la librería estándar y de Cargo, que puedes buscar en la documentación oficial:
 
 - [`std::process::Command`](https://doc.rust-lang.org/std/process/struct.Command.html) — lanza un proceso y te devuelve su salida estándar, su salida de error y su código de salida.

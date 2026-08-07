@@ -19,10 +19,24 @@ rustc-ice-*.txt
 # ver .claude/README.md)
 .claude/settings.local.json
 
+# Secretos y entorno local (hoy el repositorio no maneja ninguno; la regla
+# existe para que siga siendo cierto)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# TypeScript incremental (docs-site/)
+*.tsbuildinfo
+
 # Editor / OS cruft
 .idea/
 .vscode/
 *.swp
+Thumbs.db
+desktop.ini
 .DS_Store
 
 # Node / Astro (docs-site/, el sitio de documentación Starlight)

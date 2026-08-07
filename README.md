@@ -103,6 +103,8 @@ A medida que el temario lo requiera, se incorporan herramientas estándar del ec
 
 Este proyecto sigue la convención estándar del ecosistema Rust: doble licencia bajo [MIT](./LICENSE-MIT) o [Apache License, Version 2.0](./LICENSE-APACHE), a elección de quien lo use.
 
+Parte del material de metodología —los subagentes de `.claude/`, el guardián de rutas sensibles, y la configuración de `.editorconfig` y `.gitattributes`— deriva de [`TemplateSSDUncleBob`](https://github.com/Cenit-Digital/TemplateSSDUncleBob) de Cenit Digital, publicada bajo licencia MIT. Esa atribución, con el detalle de qué deriva de qué y el texto íntegro de su licencia, está en [`LICENSE-THIRD-PARTY`](./LICENSE-THIRD-PARTY).
+
 ## Autor
 
 **Pablo Hurtado Gonzalo** — aprendiendo Rust con el objetivo de trabajar profesionalmente como Rust Engineer.
