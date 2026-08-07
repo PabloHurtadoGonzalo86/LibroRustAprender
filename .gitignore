@@ -15,6 +15,10 @@ target/
 # rustc will dump stack traces when hitting an internal compiler error to PWD
 rustc-ice-*.txt
 
+# Claude Code: ajustes locales de cada máquina (los compartidos SÍ se comitean,
+# ver .claude/README.md)
+.claude/settings.local.json
+
 # Editor / OS cruft
 .idea/
 .vscode/

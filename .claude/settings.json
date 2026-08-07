@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/chapters/**/src/**)",
+      "Edit(/chapters/**/tests/**)",
+      "Edit(/chapters/**/benches/**)",
+      "Edit(/chapters/**/examples/**)",
+      "Bash(cargo fix *)",
+      "Bash(cargo clippy --fix *)"
+    ],
+    "allow": [
+      "Bash(cargo fmt --all -- --check)",
+      "Bash(cargo clippy --workspace --all-targets --all-features -- -D warnings)",
+      "Bash(cargo build --workspace --all-targets)",
+      "Bash(cargo test --workspace --all-targets)",
+      "Bash(cargo test --workspace)",
+      "Bash(cargo test -p *)",
+      "Bash(cargo run -p *)",
+      "Bash(cargo metadata *)",
+      "Bash(cargo tree *)",
+      "Bash(cargo --version)",
+      "Bash(rustc --version)",
+      "Bash(rustup show)",
+      "Bash(cargo clippy --version)",
+      "Bash(cargo fmt --version)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)"
+    ]
+  }
+}
