@@ -210,16 +210,29 @@ Por ejemplo, para el juego de adivinar número del Capítulo 2:
 capítulo tiene más de un ejercicio independiente, cada uno tiene su propio
 `.feature` con un nombre descriptivo (no genérico).
 
-La carpeta `chapters/` ya existe, pero de momento solo contiene el `.feature`
-del Capítulo 1: **todavía no hay ningún `Cargo.toml`**. Ese es el orden
-correcto y es deliberado — un `Cargo.toml` raíz comiteado antes de que exista
-un miembro con su `src/`, o con `members` vacío, hace que `cargo
+El workspace nació con el Capítulo 1 (`Cargo.toml` raíz + el crate
+`chapters/ch01-getting-started/`, comiteados por Pablo el 2026-08-07). El
+orden importó y sigue importando: un `Cargo.toml` raíz comiteado antes de que
+exista un miembro con su `src/`, o con `members` vacío, hace que `cargo
 build`/`test`/`check` salga con exit 101 y deja la CI en rojo (comprobado
 ejecutándolo; los tres mensajes exactos están en la nota del Capítulo 1). El
-`Cargo.toml` raíz del workspace y el primer `src/main.rs` tienen que entrar
-en el mismo commit. La numeración sigue la misma convención que
-`docs-site/src/content/docs/capitulos/` (`ch00-introduccion.md` ya existe;
-dos dígitos, cero incluido).
+`Cargo.toml` raíz y el `src/main.rs` del capítulo que se activa tienen que
+entrar en el mismo commit — y eso aplica **cada vez que se añade un capítulo
+nuevo a `members`**, no solo la primera vez. La numeración sigue la misma
+convención que `docs-site/src/content/docs/capitulos/`
+(`ch00-introduccion.md` ya existe; dos dígitos, cero incluido).
+
+Esa misma secuencia —el `.feature` se aprueba (C2) antes de que exista
+código— tiene un corolario de Cargo que conviene anotar aquí en vez de
+redescubrirlo capítulo a capítulo: cuando llega el momento de implementar,
+`chapters/chNN-<slug>/` **ya existe** como directorio, aunque solo sea por su
+`features/`. Así que `cargo new chapters/chNN-<slug>` falla siempre
+(`error: destination ... already exists`, exit 101, verificado en local). El
+comando correcto es **`cargo init`** dentro de `chapters/chNN-<slug>/` — a
+diferencia de `cargo new`, acepta un directorio ya existente y conserva lo
+que haya dentro. La propia [página oficial de `cargo
+new`](https://doc.rust-lang.org/cargo/commands/cargo-new.html) remite a él en
+su sección *See also*.
 
 No se usa ningún runner de BDD (nada de `cucumber-rs` ni similar): cada
 escenario `@sN` del `.feature` se traduce a mano a un test de Rust cuyo
