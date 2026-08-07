@@ -1,8 +1,6 @@
-fn print_hello(message: &str) -> String {
-    message.to_string()
-}
+use ch01_getting_started::print_hello;
 
 fn main() {
-    let message: &str = "Hello World!";
+    let message: &str = "Hello, world!";
     println!("{}", print_hello(message));
 }
