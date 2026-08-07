@@ -58,6 +58,23 @@ siguiente.
 - [ ] Los casos límite y de error que describe el Gherkin tienen su propio
       test — no solo el camino feliz.
 
+> **La segunda casilla está automatizada desde el 2026-08-07, la tercera no.**
+> El último step de [`ci.yml`](./.github/workflows/ci.yml) ejecuta
+> `.github/scripts/verificar-cobertura-c4.sh`, que falla si un escenario `@sN`
+> de un `.feature` **aprobado** no tiene ningún test cuyo nombre lo mencione.
+> Existe porque los cinco comandos de cargo pueden pasar en verde sin haber
+> comprobado nada: `cargo test` con cero tests imprime `running 0 tests` y sale
+> con `0` — y eso ocurrió de verdad aquí.
+>
+> **Lo que la guarda NO comprueba, y sigue siendo trabajo del review (C5):**
+> mide el *nombre* del test, no su aserción — un `fn s2_lo_que_sea() {}` vacío
+> la satisface. Tampoco distingue entre varios ejercicios de un mismo capítulo,
+> porque comparten el espacio de nombres del paquete. Y un módulo llamado
+> `mod s1_helpers` daría cobertura aparente de `@s1` a todos los tests que
+> contenga. Cierra el agujero de "no hay ningún test"; no el de "el test no
+> comprueba nada". La lista completa de límites está en la cabecera del propio
+> script.
+
 ## C5 — Code review estricto de Claude
 
 - [ ] Claude ha revisado el ejercicio terminado contra el `.feature`

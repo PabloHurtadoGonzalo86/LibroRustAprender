@@ -13,6 +13,53 @@ añade como entrada nueva.
 
 ## Entradas
 
+- **2026-08-07** — Añadida la **guarda de cobertura C4** como último step de
+  `ci.yml` (`.github/scripts/verificar-cobertura-c4.sh`). Motivo: la CI podía
+  pasar en verde sin haber comprobado nada. Ocurrió de verdad — el Capítulo 1
+  tenía sus cuatro escenarios aprobados, cero tests, y `cargo test` imprimía
+  `running 0 tests` saliendo con `0`. Es la misma avería que ya motivó el job
+  `detect-workspace`, y que la propia nota del Capítulo 1 describe: *"una CI que
+  pasa sin haber comprobado nada entrena a confiar en ella sin motivo"*. La
+  guarda falla si un escenario `@sN` de un `.feature` **aprobado** no tiene
+  ningún test cuyo nombre lo mencione; un `.feature` en borrador se ignora a
+  propósito, porque todavía no debe existir código. Se añaden `**/*.feature` y
+  el propio script al filtro `paths:` — aprobar una spec cambia lo que la CI
+  tiene que exigir. **Probada con una suite de regresión de 37 casos** (los 5
+  estados obligatorios, 5 de fronteras de token, 16 de estado de la spec y 11
+  estructurales), que destapó tres defectos del primer diseño, los tres
+  corregidos antes de instalarla: (1) una línea de prosa que contuviera
+  `status:` rompía la CI —el rojo espurio que este repositorio prohíbe—,
+  arreglado anclando el marcador al inicio del comentario; (2) el marcador
+  `Status:` apagaba la guarda **en silencio** ante variantes como
+  `Status: approved` en minúsculas o `Estado: APROBADO`, arreglado con cuatro
+  estados donde el ambiguo **falla** en vez de ignorarse; (3) un módulo
+  `mod s1_helpers` daría cobertura aparente a todos sus tests, documentado como
+  límite conocido. **Límites anotados en `CHECKPOINTS.md`**: la guarda mide el
+  *nombre* del test, no su aserción, así que cierra el agujero de "no hay
+  ningún test" pero no el de "el test no comprueba nada" — eso sigue siendo
+  trabajo del review C5. Al instalarla, la CI pasa a **rojo** en el Capítulo 1,
+  que es el resultado correcto: C4 no está cumplido. Commit directo, sin PR.
+
+- **2026-08-07** — Completadas las **nueve piezas de subagente** de la
+  plantilla en `.claude/agents/` (commits `fda5054` y `0bee299`), ninguna
+  omitida, según el criterio que fijó Pablo: *las adaptaciones modifican, pero
+  nunca eliminan*. Cuatro se habían clasificado antes como "no aplica" y esa
+  clasificación era perezosa: `tdd_craftsman` → `tdd-coach` (conserva las Tres
+  Leyes y el ciclo; cambian las manos), `craftsman_lead` →
+  `method-orchestrator` (orquesta el método en vez de subagentes),
+  `mutation_tester` → `mutation-coach` (el concepto sin el mutador
+  automatizado), y `a11y_seo_auditor` → `docs-site-auditor` — este último se
+  había descartado con el argumento falso de que aquí no hay UI web, cuando
+  `docs-site/` es un sitio Astro publicado en GitHub Pages. Las otras cinco:
+  `judge` → `code-review-judge`, `mentor`, `gherkin-author`, `spec-partner` y
+  `security-reviewer`, a este último con la checklist de aplicación web
+  reescrita entera para Rust en vez de eliminada. 4.075 líneas de prompt
+  adaptado. **El invariante, comprobado con grep y no supuesto**: siete de los
+  nueve no tienen `Write` ni `Edit` en absoluto, y los dos que sí los tienen no
+  tienen `Bash` — la única vía por la que un agente con permiso de escritura
+  podría alcanzar `chapters/**/src/**` esquivando las reglas de ruta. Commits
+  directos, sin PR.
+
 - **2026-08-07** — Adoptadas dos piezas más de la plantilla, ambas adaptadas:
   `.github/workflows/guard-sensitive-paths.yml` y `.editorconfig` (commit
   `404ef95`). El guardián de rutas sensibles conserva íntegro el mecanismo del

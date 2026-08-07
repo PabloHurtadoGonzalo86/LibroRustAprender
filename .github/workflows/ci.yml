@@ -11,6 +11,11 @@ on:
       - "**/Cargo.toml"
       - "**/Cargo.lock"
       - ".github/workflows/ci.yml"
+      # Los .feature entran porque la guarda de cobertura C4 (último step) los
+      # lee: aprobar una spec cambia lo que la CI tiene que exigir, así que
+      # tiene que disparar una ejecución.
+      - "**/*.feature"
+      - ".github/scripts/verificar-cobertura-c4.sh"
   pull_request:
     branches: [main]
     paths:
@@ -18,6 +23,11 @@ on:
       - "**/Cargo.toml"
       - "**/Cargo.lock"
       - ".github/workflows/ci.yml"
+      # Los .feature entran porque la guarda de cobertura C4 (último step) los
+      # lee: aprobar una spec cambia lo que la CI tiene que exigir, así que
+      # tiene que disparar una ejecución.
+      - "**/*.feature"
+      - ".github/scripts/verificar-cobertura-c4.sh"
 
 env:
   CARGO_TERM_COLOR: always
@@ -117,3 +127,20 @@ jobs:
       # que algún capítulo añada un src/lib.rs.
       - run: cargo test --workspace --all-targets
       - run: cargo test --workspace
+
+      # Guarda de cobertura C4. Los cinco comandos de arriba pueden pasar en
+      # verde sin haber comprobado NADA: `cargo test` con cero tests imprime
+      # "running 0 tests" y sale con 0. Eso ya ocurrió de verdad en este
+      # repositorio (Capítulo 1, con los cuatro escenarios aprobados y ningún
+      # test), y es la misma avería contra la que existe el job
+      # `detect-workspace`: un verde silencioso entrena a confiar en la CI sin
+      # motivo, igual que un rojo espurio entrena a ignorarla.
+      #
+      # Esta guarda comprueba lo que CHECKPOINTS.md exige en C4: que cada
+      # escenario @sN de un .feature APROBADO tenga al menos un test de Rust
+      # cuyo nombre lo mencione. Un .feature en borrador se ignora a propósito
+      # — todavía no debe existir código. Sus límites conocidos están
+      # documentados en la cabecera del propio script.
+      - name: Cobertura C4 (cada @sN tiene su test)
+        shell: bash
+        run: bash .github/scripts/verificar-cobertura-c4.sh
