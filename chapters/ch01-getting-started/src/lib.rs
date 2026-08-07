@@ -1,3 +1,3 @@
-pub fn print_hello(message: &str) -> String {
-    message.to_string()
+pub fn print_hello() -> String {
+    "Hello, world!".to_string()
 }
