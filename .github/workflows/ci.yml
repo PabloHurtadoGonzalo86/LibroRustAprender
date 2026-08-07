@@ -37,7 +37,7 @@ jobs:
   # archivo, y eso puede ocurrir (como ocurrió al abrir el Capítulo 1) cuando
   # todavía no existe ningún Cargo.toml en el repositorio. En ese estado los tres
   # jobs de abajo fallarían, no por un problema real del código sino por no
-  # encontrar manifiesto. Comprobado en local con cargo 1.97.1 en un directorio
+  # encontrar manifiesto. Comprobado en local con cargo 1.94.1 en un directorio
   # sin Cargo.toml:
   #   cargo fmt --all -- --check   -> exit 1
   #   cargo clippy --workspace ... -> exit 101  (could not find `Cargo.toml`)
@@ -111,7 +111,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --workspace --all-targets
       # Hacen falta los DOS comandos de test, y no son redundantes. Matriz
-      # verificada en local (cargo 1.97.1) rompiendo a propósito un target de
+      # verificada en local (cargo 1.94.1) rompiendo a propósito un target de
       # cada tipo y mirando el código de salida:
       #
       #   target roto     --all-targets      sin flags (conjunto por defecto)

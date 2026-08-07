@@ -31,7 +31,7 @@ LibroRustAprender/
 │       ├── memoria/      # Presentación del sistema de memoria de patrones
 │       └── referencia/   # Glosario y enlaces oficiales
 ├── chapters/             # Un crate de Cargo por capítulo con ejercicios de código (workspace).
-│                         # De momento solo contiene el .feature del Capítulo 1 — ver más abajo.
+│                         # Desde el 2026-08-07: ch01-getting-started/ con su Cargo.toml, src/ y features/.
 ├── memoria/              # Memoria local de patrones de Rust reutilizables (fuente canónica)
 ├── progress/             # current.md (capítulo en curso), history.md (bitácora) y evolucion.md (registro de método/proceso)
 ├── CHECKPOINTS.md        # Checklist canónica de cierre de capítulo (C1–C7)
@@ -41,7 +41,7 @@ LibroRustAprender/
 └── README.md
 ```
 
-El primer capítulo con código (Capítulo 1 — *Getting Started*) añadirá el `Cargo.toml` raíz del workspace junto con el primer *crate* dentro de `chapters/`. De momento `chapters/` solo contiene la especificación Gherkin del ejercicio: **el `Cargo.toml` raíz y el primer `src/main.rs` tienen que entrar en el mismo commit**. Se comprobó ejecutándolo con `cargo 1.97.1` — un `Cargo.toml` raíz sin miembros, con un miembro inexistente, o con un miembro que todavía no tiene `src/main.rs`, hace que `cargo build`/`test`/`check` salga con **exit 101** y deja la CI en rojo. El detalle está en la [nota del Capítulo 1](https://pablohurtadogonzalo86.github.io/LibroRustAprender/capitulos/ch01-getting-started/).
+El workspace nació con el Capítulo 1 (*Getting Started*): el `Cargo.toml` raíz y el crate `chapters/ch01-getting-started/` se comitearon el 2026-08-07. La regla que lo hizo posible sigue vigente para cada capítulo nuevo que se añada a `members`: **el `Cargo.toml` raíz y el `src/main.rs` del capítulo tienen que entrar en el mismo commit**. Se comprobó ejecutándolo con `cargo 1.94.1` — un `Cargo.toml` raíz sin miembros, con un miembro inexistente, o con un miembro que todavía no tiene `src/main.rs`, hace que `cargo build`/`test`/`check` salga con **exit 101** y deja la CI en rojo. El detalle está en la [nota del Capítulo 1](https://pablohurtadogonzalo86.github.io/LibroRustAprender/capitulos/ch01-getting-started/).
 
 ## Progreso
 

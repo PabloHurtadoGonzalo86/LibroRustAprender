@@ -72,7 +72,31 @@
 ## Qué falta, y en qué orden
 
 1. ~~Pablo aprueba (o corrige) el `.feature`.~~ **Hecho, 2026-08-05.**
-2. **Pablo escribe el ejercicio.** Dos partes:
+2. ~~Pablo crea el workspace y el crate.~~ **Hecho, 2026-08-07** (`f78ed5b`,
+   `ae3dcee`, `2bec7f7`): `Cargo.toml` raíz con `resolver = "3"`, `Cargo.lock`,
+   `chapters/ch01-getting-started/Cargo.toml` y `src/main.rs`. Compila, y
+   `fmt`/`clippy`/`build` pasan.
+3. **Faltan los tests. Es el único bloqueo real ahora mismo.** El árbol del
+   capítulo es `Cargo.toml` + `features/` + `src/` — **no existe `tests/`**, y
+   `cargo test` ejecuta `running 0 tests`. Concretamente:
+   - `@s1` → un módulo `#[cfg(test)]` dentro de `src/main.rs`.
+   - `@s2`–`@s4` → un test de integración en
+     `chapters/ch01-getting-started/tests/`, que la carpeta todavía no existe.
+
+   Cómo se escribe un test, si nunca has escrito ninguno, está explicado en la
+   nota del capítulo (§6, "Cómo se escribe un test, si nunca has escrito
+   ninguno"), con las citas del libro oficial.
+4. **Antes de escribir el test de `@s1`, decidir la forma de la función.** Hoy
+   `print_hello` recibe el saludo como parámetro y lo devuelve, así que no se le
+   puede *pedir* el saludo: un test tendría que pasarle el texto y luego afirmar
+   sobre su propia entrada, lo que no comprueba nada. El `.feature` pide *"a
+   function that PRODUCES the greeting"*. Decidirlo antes evita escribir el test
+   dos veces. La decisión y el cambio son de Pablo.
+
+## Lo que ya no aplica (histórico del paso 2)
+
+*Se conserva porque explica por qué el workspace se creó como se creó.* Dos
+partes:
    - *A mano con `rustc`, fuera del repositorio* — un `main.rs` suelto en un
      directorio temporal, `rustc main.rs`, ejecutarlo. Es para ver el compilador
      desnudo y los artefactos que deja: con la toolchain activa en esta máquina
@@ -116,3 +140,24 @@ miembros en edición 2024, omitirlo produce un warning real de Cargo.
   tal cual estaban redactados, incluyendo que `@s2`-`@s4` requieran un test de
   integración. Checkpoint C2 cerrado. El capítulo pasa a fase de
   implementación: le toca a Pablo escribir el ejercicio.
+- **2026-08-07** — Pablo crea el workspace y el crate en tres commits
+  (`f78ed5b`, `ae3dcee`, `2bec7f7`). Compila y pasa `fmt`, `clippy` y `build`.
+  El `.gitattributes` añadido ese día deja los finales de línea deterministas,
+  cosa que importa porque `@s2` exige salida en LF.
+- **2026-08-07** — **La CI pasa a rojo, y es una mejora, no una regresión.**
+  Hasta ese día la CI daba verde con cero tests: `cargo test` imprime
+  `running 0 tests` y sale con `0`, así que los cuatro escenarios aprobados no
+  estaban verificados por nada. El commit `13c70f5` añade la guarda
+  `.github/scripts/verificar-cobertura-c4.sh` como último step, que exige que
+  cada `@sN` de un `.feature` aprobado tenga al menos un test cuyo nombre lo
+  mencione. Ahora la CI falla señalando los cuatro escenarios sin cubrir, con
+  anotaciones a las líneas exactas del `.feature`. Si `current.md` te dice que
+  la CI está en rojo, este es el motivo — y se arregla escribiendo los tests,
+  no tocando la guarda.
+- **2026-08-07** — Un diagnóstico del subagente `method-orchestrator` (el
+  primero que se ejecuta en este repositorio) destapó que este propio archivo
+  llevaba dos días desfasado: daba el paso 2 por íntegramente pendiente cuando
+  el workspace ya existía, y no mencionaba la guarda C4 que tenía la CI en
+  rojo. Corregido aquí. Encontró además cuatro discrepancias documentales más
+  —en `README.md`, en los comentarios de versión de `ci.yml` y en el árbol de
+  §6 de la nota del capítulo—, todas corregidas el mismo día.

@@ -669,22 +669,37 @@ chapters/ch01-getting-started/features/hello_world.feature
 
 Antes de que exista un solo test hacen falta dos archivos que esta sección, por sí sola, no vuelve a nombrar: el `Cargo.toml` raíz del workspace (el manifiesto virtual de la subsección «El workspace de Cargo», sección 5) y el `Cargo.toml` propio de este crate — con su propia sección `[package]`, a diferencia del de la raíz. Los dos, más el primer `chapters/ch01-getting-started/src/main.rs`, tienen que entrar en el mismo commit; el porqué, y los tres errores reales que provoca no hacerlo así, están en «El orden importa: cómo NO romper la CI» (sección 5).
 
-Así está hoy el directorio del capítulo, y así tiene que quedar antes de escribir el primer test:
+Así está el directorio del capítulo **a 7 de agosto de 2026**, después de que Pablo creara el workspace y el crate:
 
 ```text
 LibroRustAprender/                     (raíz del repositorio = raíz del workspace)
-├── Cargo.toml                         ← falta: manifiesto virtual del workspace
+├── Cargo.toml                         ✓ manifiesto virtual del workspace
+├── Cargo.lock                         ✓
 └── chapters/
     └── ch01-getting-started/          (raíz del crate)
-        ├── Cargo.toml                 ← falta: manifiesto del crate, con su propia sección [package]
+        ├── Cargo.toml                 ✓ manifiesto del crate, con su sección [package]
         ├── src/
-        │   └── main.rs                ← falta
-        ├── tests/                     ← falta (cuántos archivos van aquí dentro es decisión tuya)
+        │   └── main.rs                ✓ existe — le falta el módulo de test de @s1
+        ├── tests/                     ← FALTA: la carpeta no existe todavía
         └── features/
-            └── hello_world.feature    ← ya existe, aprobado (ver más arriba)
+            └── hello_world.feature    ✓ aprobado el 2026-08-05
 ```
 
-Los dos `Cargo.toml` y la carpeta `src/` se pueden escribir a mano o apoyándote en la herramienta de Cargo pensada para crear un miembro nuevo dentro de un workspace — está documentada en el Cargo Book; búscala tú, aquí no se detalla a propósito.
+Lo único que falta, por tanto, son **los tests**: el módulo `#[cfg(test)]` de `@s1` dentro de `src/main.rs`, y la carpeta `tests/` con el test de integración de `@s2`–`@s4`. Cómo se escribe cada uno está más abajo, en «Cómo se escribe un test, si nunca has escrito ninguno».
+
+:::note[Cómo se creó el crate, por si repites el proceso en otro capítulo]
+El `Cargo.toml` de la raíz —el manifiesto virtual— no lo genera ningún comando de Cargo: se escribe a mano (la sintaxis exacta está en «El workspace de Cargo», §5).
+
+Para el `Cargo.toml` del *miembro* y su `src/`, el comando correcto es **`cargo init`**, no `cargo new`. La diferencia importa porque `chapters/chNN-<slug>/` ya existe cuando toca implementar —lo creó el `.feature` al aprobarse—, y `cargo new` falla contra un directorio existente:
+
+```text
+error: destination `...` already exists
+
+Use `cargo init` to initialize the directory
+```
+
+La [página oficial de `cargo new`](https://doc.rust-lang.org/cargo/commands/cargo-new.html) ya remite a `cargo init` en su sección *See also*: *"See cargo-init(1) for a similar command which will create a new manifest in an existing directory."* Ejecutado dentro de un directorio ya anidado en un repositorio Git —que es siempre el caso aquí— no genera un `.git` ni un `.gitignore` propios.
+:::
 
 La spec pide deliberadamente algo más que el "Hello, world!" que genera `cargo new`: que el saludo salga de una **función propia y comprobable**, y que `main` se limite a imprimir lo que esa función devuelve. No es adorno académico — es la primera aparición de una idea que recorre todo el repositorio: **la lógica se separa de la entrada/salida para poder testearla**. Un `main` que solo hace `println!` no se puede probar con `cargo test`; una función que devuelve el saludo, sí. Y como el checkpoint C4 exige que cada escenario `@sN` tenga su test de Rust, la spec tiene que ser testeable por construcción.
 
@@ -694,10 +709,10 @@ Aquí hay que ser honesto: la spec pide cuatro escenarios, y satisfacerlos requi
 
 Rust tiene dos sitios donde viven los tests, y para un *crate* que solo es binario la elección no es libre:
 
-- **Tests unitarios**, en un módulo `#[cfg(test)]` dentro del propio `src/main.rs` — `chapters/ch01-getting-started/src/main.rs`, el mismo que falta por crear (ver el árbol de arriba). Ven las funciones privadas del binario. Es el **único** sitio desde el que se puede probar `@s1`, porque un crate sin `src/lib.rs` no expone nada al exterior.
+- **Tests unitarios**, en un módulo `#[cfg(test)]` dentro del propio `src/main.rs` — `chapters/ch01-getting-started/src/main.rs`, que ya existe (ver el árbol de arriba). Ven las funciones privadas del binario. Es el **único** sitio desde el que se puede probar `@s1`, porque un crate sin `src/lib.rs` no expone nada al exterior.
 - **Tests de integración**, en archivos dentro de un directorio `tests/` en la raíz del *crate* — `chapters/ch01-getting-started/tests/`, no la raíz del repositorio ni la del workspace (esa es la que lleva el `Cargo.toml` virtual). Se compilan como *crates* independientes, así que **no** pueden ver el interior del binario — pero sí pueden **ejecutarlo** como un proceso y mirar lo que produce. Es el único sitio desde el que se pueden probar `@s2`, `@s3` y `@s4`. Cuántos archivos van dentro de `tests/` — uno para los tres escenarios o uno por escenario — es una decisión tuya; el `.feature` no lo impone.
 
-Si te sirve de ayuda para no bloquearte por dónde empezar, un orden razonable de archivos (no de código) es: 1) los dos `Cargo.toml` del árbol de más arriba, 2) `src/main.rs` con su módulo de test para `@s1`, 3) el contenido de `tests/` para `@s2`–`@s4`. No es una secuencia obligatoria — es solo una que no te deja compilando en falso a mitad de camino.
+Un orden razonable para lo que queda: 1) el módulo de test de `@s1` dentro de `src/main.rs`, 2) la carpeta `tests/` con el test de integración de `@s2`–`@s4`. No es obligatorio, pero empezar por el unitario es más simple y te deja ver un rojo y un verde antes de pelearte con lanzar un proceso.
 
 ### Cómo se escribe un test, si nunca has escrito ninguno
 
@@ -747,7 +762,7 @@ Y un apunte que conviene tener presente desde el primer test: `cargo test` **sal
 Para lo segundo hacen falta dos cosas de la librería estándar y de Cargo, que puedes buscar en la documentación oficial:
 
 - [`std::process::Command`](https://doc.rust-lang.org/std/process/struct.Command.html) — lanza un proceso y te devuelve su salida estándar, su salida de error y su código de salida.
-- La variable de entorno **`CARGO_BIN_EXE_<nombre-del-binario>`**, que Cargo define al compilar un test de integración y que contiene la ruta al ejecutable. Está documentada en el [Cargo Book](https://doc.rust-lang.org/cargo/reference/environment-variables.html#environment-variables-cargo-sets-for-crates). El `<nombre-del-binario>` va **tal cual**, con guiones incluidos si los tiene. No hay que inventarlo: es el valor que pongas en el campo `name` del `Cargo.toml` del crate — el mismo manifiesto que falta por crear (ver el árbol de la sección anterior).
+- La variable de entorno **`CARGO_BIN_EXE_<nombre-del-binario>`**, que Cargo define al compilar un test de integración y que contiene la ruta al ejecutable. Está documentada en el [Cargo Book](https://doc.rust-lang.org/cargo/reference/environment-variables.html#environment-variables-cargo-sets-for-crates). El `<nombre-del-binario>` va **tal cual**, con guiones incluidos si los tiene. No hay que inventarlo: es el valor del campo `name` del `Cargo.toml` del crate, que en este capítulo ya está puesto y es `ch01-getting-started`.
 
 :::caution[Una pista del compilador que te va a mandar en la dirección equivocada]
 Si intentas usar `env!("CARGO_BIN_EXE_…")` en un test unitario dentro de `src/main.rs`, el error es correcto pero su sugerencia **no**:
