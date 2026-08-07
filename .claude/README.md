@@ -122,8 +122,118 @@ había:
 `CODEOWNERS` (`* @PabloHurtadoGonzalo86`) ya cubre esta carpeta, así que
 cualquier PR que afloje estos permisos necesita revisión de Pablo.
 
-## Subagentes
+## Subagentes: las nueve piezas, ninguna omitida
 
-En preparación. Se documentarán aquí, uno por uno, con sus herramientas y sus
-límites, junto con el registro de qué se adoptó tal cual, qué se adaptó y cómo,
-y por qué — sin omitir ninguna pieza de la plantilla original.
+La plantilla trae nueve subagentes. **Los nueve están aquí**, adaptados. No se
+descarta ninguno: lo que cambia en cada uno es *quién tiene las manos en el
+teclado* y, cuando hace falta, el dominio al que se aplica.
+
+| Original | Aquí | Herramientas | ¿Puede escribir código? |
+| --- | --- | --- | --- |
+| `tdd_craftsman` | `tdd-coach` | `Read, Grep, Glob, Bash` | **No** |
+| `craftsman_lead` | `method-orchestrator` | `Read, Grep, Glob, Bash` | **No** |
+| `mutation_tester` | `mutation-coach` | `Read, Grep, Glob` | **No** |
+| `a11y_seo_auditor` | `docs-site-auditor` | `Read, Glob, Grep, Bash` | **No** |
+| `judge` | `judge` | `Read, Glob, Grep, Bash` | **No** |
+| `mentor` | `mentor` | `Read, Glob, Grep` | **No** |
+| `gherkin_author` | `gherkin-author` | `Read, Write, Edit, Glob, Grep` | Solo `.feature` |
+| `spec_partner` | `spec-partner` | `Read, Write, Edit, Glob, Grep` | Solo notas de diseño |
+| `security_reviewer` | `security-reviewer` | `Read, Glob, Grep, Bash` | **No** |
+
+Siete de los nueve **no tienen `Write` ni `Edit` en absoluto**. Los dos que sí
+los tienen —los que escriben specs y notas de diseño— **no tienen `Bash`**, que
+es la única vía por la que un agente con permiso de escritura podría alcanzar
+`chapters/**/src/**` esquivando las reglas de ruta de `settings.json`. Esa
+combinación no es casual: es la que hace que la regla no dependa de que cada
+agente respete su propio prompt.
+
+### Cómo se adaptó cada uno
+
+**`tdd_craftsman` → `tdd-coach`.** El original implementa código y tests de
+forma autónoma dentro de un ciclo TDD estricto — es justo lo que este
+repositorio no quiere. Pero el ciclo TDD sigue haciéndose; lo que cambia es
+quién lo ejecuta. Se conservan **las Tres Leyes del TDD y las tres fases
+intactas**, y se le da `Bash` para que ejecute `cargo test` y **demuestre** el
+rojo y el verde reales, en vez de preguntar "¿te falla?". Un entrenador que
+pregunta no verifica nada.
+
+**`craftsman_lead` → `method-orchestrator`.** El original orquesta un pipeline
+de cinco fases entre ocho subagentes, leyendo `feature_list.json`. Aquí no hay
+pipeline ni backlog máquina-legible, pero sí un método de seis pasos y siete
+checkpoints, y es fácil perder de vista en qué punto se está — de hecho ya ha
+pasado. Se convierte en un diagnosticador: lee el estado **real** del
+repositorio y lo cruza con C1–C7. Detecta específicamente el falso verde de
+`running 0 tests` y las discrepancias entre lo que `progress/current.md` afirma
+y lo que el sistema de archivos demuestra: los dos errores que ya han ocurrido
+de verdad aquí. **No lleva la herramienta `Agent`** — el repositorio decidió no
+tener un sistema multi-agente, y mantenerlo plano es deliberado.
+
+**`mutation_tester` → `mutation-coach`.** El original ejecuta prueba de mutación
+automatizada y exige un score mínimo. Aquí no se ejecuta el mutador, porque
+aplicar una mutación exigiría escribir en `chapters/*/src/`. Pero el concepto es
+valiosísimo para quien aprende — *¿tus tests detectarían un fallo de verdad, o
+solo pasan?* —, así que se conserva entero como ejercicio: propone mutaciones
+concretas sobre el código que Pablo ya escribió y le hace razonar cuál de sus
+tests fallaría. Si ninguno falla, ese es el hueco.
+
+**`a11y_seo_auditor` → `docs-site-auditor`.** Se descartó en un primer análisis
+con el argumento de que aquí no hay UI web. **Era falso**: `docs-site/` es un
+sitio Astro + Starlight publicado en GitHub Pages, y es la cara pública del
+proyecto. Mismo rol, aplicado al sitio de documentación, y centrado en lo que
+depende del autor del contenido en vez de en lo que Starlight ya garantiza de
+fábrica.
+
+**`judge` → `judge`.** Es literalmente el checkpoint C5, y su tabla `@s ↔ test`
+es el C4. Se adopta casi tal cual. La adaptación importante es de tono: el
+original podía ser todo lo directo que quisiera porque su feedback lo leía otro
+agente que iba a reimplementar; aquí lo lee **quien está aprendiendo**, así que
+puede señalar `archivo:línea` y nombrar el concepto, pero no pegar el bloque
+corregido.
+
+**`mentor` → `mentor`.** El que menos cambia: su propósito declarado (enseñar)
+ya coincide con el del repositorio. Se le añade un límite nuevo, propio de un
+repo que sigue un libro en orden: no adelantar conceptos de capítulos que Pablo
+todavía no ha estudiado.
+
+**`gherkin_author` → `gherkin-author`.** Es el paso 2 del método, casi con las
+mismas palabras. Se le retira `Bash`, se reapunta a la nota de teoría en vez de
+a `project-spec.md`, y se le añade una **regla anti-solución** que el original
+no necesitaba: los escenarios describen comportamiento observable, nunca
+implementación — nombrar la función o la firma que Pablo debe elegir sería
+resolverle el ejercicio en otro formato.
+
+**`spec_partner` → `spec-partner`.** Debate el diseño antes del Gherkin. Cambia
+el artefacto (`project-spec.md` → una nota por capítulo en `progress/specs/`) y
+se le añaden preguntas pedagógicas que el original no tiene porque asume
+producto y no aprendizaje: *¿se puede resolver el ejercicio sin usar el concepto
+del capítulo?* Si la respuesta es sí, el ejercicio está mal planteado.
+
+**`security_reviewer` → `security-reviewer`.** Su checklist original es de
+aplicación web (XSS, SQL, sesiones, auth) y aquí no aplica casi nada — pero el
+rol sí, así que la checklist **se reescribe para Rust en vez de eliminarse**:
+pánico como modo de fallo, desbordamiento de enteros, validación en la frontera,
+`unsafe`, concurrencia, dependencias nuevas. Es una puerta opcional: si el
+capítulo no cruza ninguna frontera de confianza, la respuesta correcta es "no
+aplica" y parar.
+
+### Lo que la plantilla tiene y aquí no se reproduce
+
+Tres piezas que no son subagentes y que sí quedan fuera, con su motivo:
+
+- **`feature_list.json`** — backlog máquina-legible pensado para que un
+  orquestador decida qué implementar. Aquí el estado vive en
+  `progress/current.md` y `progress/history.md`, en prosa, y el "backlog" es el
+  índice del libro.
+- **`.harness/` y `bin/harness`** — un motor verificador en Node que ejecuta las
+  fases del arnés. No viola ninguna regla (verifica, no implementa), pero está
+  acoplado a `feature_list.json`, y lo que aporta aquí ya lo hace
+  `.github/workflows/ci.yml` con los cinco comandos de cargo.
+- **Los hooks de `settings.json`** — los de la plantilla ejecutan
+  `node .harness/harness.mjs`, que aquí no existe. El hook que sí valdría la
+  pena (interceptar escrituras por Bash, que es el hueco declarado más arriba)
+  depende de semántica de bloqueo que no se ha verificado, así que no se añade
+  a ciegas.
+
+El inventario completo de los 128 archivos de la plantilla, con el veredicto de
+cada uno, está en el libro mayor de adopción; estas tres son las únicas
+decisiones que afectan al comportamiento de Claude en este repositorio.
