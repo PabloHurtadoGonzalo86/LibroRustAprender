@@ -134,7 +134,7 @@ teclado* y, cuando hace falta, el dominio al que se aplica.
 | `craftsman_lead` | `method-orchestrator` | `Read, Grep, Glob, Bash` | **No** |
 | `mutation_tester` | `mutation-coach` | `Read, Grep, Glob` | **No** |
 | `a11y_seo_auditor` | `docs-site-auditor` | `Read, Glob, Grep, Bash` | **No** |
-| `judge` | `judge` | `Read, Glob, Grep, Bash` | **No** |
+| `judge` | `code-review-judge` | `Read, Glob, Grep, Bash` | **No** |
 | `mentor` | `mentor` | `Read, Glob, Grep` | **No** |
 | `gherkin_author` | `gherkin-author` | `Read, Write, Edit, Glob, Grep` | Solo `.feature` |
 | `spec_partner` | `spec-partner` | `Read, Write, Edit, Glob, Grep` | Solo notas de diseño |
@@ -183,12 +183,17 @@ proyecto. Mismo rol, aplicado al sitio de documentación, y centrado en lo que
 depende del autor del contenido en vez de en lo que Starlight ya garantiza de
 fábrica.
 
-**`judge` → `judge`.** Es literalmente el checkpoint C5, y su tabla `@s ↔ test`
-es el C4. Se adopta casi tal cual. La adaptación importante es de tono: el
+**`judge` → `code-review-judge`.** Es literalmente el checkpoint C5, y su tabla
+`@s ↔ test` es el C4. Se adopta casi tal cual; se le cambia el nombre porque
+"judge" a secas no dice de qué juzga. La adaptación importante es de tono: el
 original podía ser todo lo directo que quisiera porque su feedback lo leía otro
 agente que iba a reimplementar; aquí lo lee **quien está aprendiendo**, así que
 puede señalar `archivo:línea` y nombrar el concepto, pero no pegar el bloque
-corregido.
+corregido. Trae además una precisión que merece la pena destacar: si el
+ejercicio está a medias, no solo se niega a revisarlo — se niega también a
+enumerar "lo que falta por hacer" como lista de pasos, porque eso sería la
+solución troceada. La frontera que traza: puede decir **qué escenario del
+contrato no está cubierto**, nunca **cómo cubrirlo**.
 
 **`mentor` → `mentor`.** El que menos cambia: su propósito declarado (enseñar)
 ya coincide con el del repositorio. Se le añade un límite nuevo, propio de un
