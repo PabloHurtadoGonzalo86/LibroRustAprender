@@ -237,8 +237,16 @@ fi
 FEATURES="$(find "$RAIZ/chapters" -type f -name '*.feature' -path '*/features/*' | sort)"
 
 if [ -z "$FEATURES" ]; then
-  echo "C4: no hay ningún archivo .feature bajo chapters/*/features/. Nada que comprobar."
-  exit 0
+  # OJO: aquí NO se sale con `exit 0`, y es a propósito. Antes sí se hacía, y
+  # era un agujero: "no hay ningún .feature" se trataba como "nada que
+  # comprobar", de modo que borrar TODOS los contratos aprobados devolvía la
+  # guarda a verde sobre un repositorio lleno de código sin verificar. El
+  # bloque 2bis de abajo es justo el que caza ese caso (crate sin contrato), y
+  # salir aquí lo dejaba inalcanzable.
+  #
+  # No hace falta proteger el bucle de abajo: con $FEATURES vacío, el
+  # `while read` lee una única línea vacía y la descarta con su `continue`.
+  echo "C4: no hay ningún archivo .feature bajo chapters/*/features/."
 fi
 
 # --- 2. recorrer cada spec ---------------------------------------------------
@@ -443,6 +451,46 @@ while IFS= read -r FEATURE; do
   done
 
 done <<<"$FEATURES"
+
+# --- 2bis. crates sin contrato -----------------------------------------------
+# El bucle de arriba recorre los .feature que EXISTEN, así que mide la cobertura
+# "de contrato hacia test". Le falta la dirección contraria, y ahí había un
+# agujero real: un capítulo que tenga crate y NINGÚN .feature es completamente
+# invisible para él. Consecuencia concreta —y es el escenario que importa, no
+# uno rebuscado—: BORRAR un contrato ya aprobado devolvía la guarda a verde,
+# porque sin `.feature` no hay escenarios que reclamar. El interruptor que
+# apaga la comprobación dejaba de ser el marcador `Status:` (que sí falla
+# cuando es ambiguo) y pasaba a ser `rm`, que no falla nunca.
+#
+# Es la misma avería que el resto del script persigue: la CI pasando sin haber
+# comprobado nada. Por eso este bloque exige la invariante en el otro sentido:
+# si un capítulo tiene `Cargo.toml`, tiene código, y todo código de ejercicio de
+# este repositorio nace de un contrato Gherkin (CLAUDE.md, "Convención: specs
+# Gherkin por ejercicio"). Un capítulo puramente conceptual no tiene crate —lo
+# dice la nota de CHECKPOINTS.md sobre capítulos sin ejercicio—, así que no
+# entra aquí y no puede provocar un falso positivo.
+#
+# `-mindepth 2 -maxdepth 2` acota a `chapters/<capitulo>/Cargo.toml` a
+# propósito: ni el manifiesto raíz del workspace (que está fuera de chapters/),
+# ni un Cargo.toml anidado más abajo, ni nada dentro de un `target/`.
+CRATES="$(find "$RAIZ/chapters" -mindepth 2 -maxdepth 2 -type f -name 'Cargo.toml' | sort)"
+
+while IFS= read -r MANIF_CRATE; do
+  [ -n "$MANIF_CRATE" ] || continue
+  DIR_CAP="$(dirname "$MANIF_CRATE")"
+  REL_MANIF="${MANIF_CRATE#"$RAIZ"/}"
+  REL_CAP="${DIR_CAP#"$RAIZ"/}"
+
+  # `2>/dev/null` porque si `features/` no existe, find escribe a stderr y
+  # ensuciaría el log con un error que este bloque ya está tratando.
+  N_FEATURES="$(find "$DIR_CAP/features" -maxdepth 1 -type f -name '*.feature' 2>/dev/null | grep -c . )"
+
+  if [ "${N_FEATURES:-0}" -eq 0 ]; then
+    anotar_error "$REL_MANIF" 1 "El capítulo '$REL_CAP' tiene crate ($REL_MANIF) pero ningún archivo en $REL_CAP/features/*.feature. Todo código de ejercicio nace de un contrato Gherkin aprobado (C2 va antes que C3). Sin contrato, C4 no se puede verificar y esta guarda quedaría muda sobre un capítulo con código."
+    echo "C4: [sin contrato] $REL_CAP — tiene Cargo.toml y ningún .feature."
+    FALLOS=$((FALLOS + 1))
+  fi
+done <<<"$CRATES"
 
 # --- 3. veredicto ------------------------------------------------------------
 echo

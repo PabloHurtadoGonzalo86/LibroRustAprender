@@ -106,6 +106,38 @@ administrador sobre el repositorio, que es el caso de cualquier bot), y sin
 permitir force-push ni borrado de la rama. El cambio queda registrado en
 [`progress/evolucion.md`](./progress/evolucion.md).
 
+**Checks obligatorios, activos desde el 2026-08-07.** Hasta ese día la
+protección exigía *revisión*, pero no exigía que la **CI estuviera en verde**:
+`required_status_checks` valía `null` (comprobado por API), así que un pull
+request con la CI en rojo se podía fusionar igual. El hueco era real y no
+teórico — el propio Capítulo 2 acababa de dejar `main` en rojo sin que nada lo
+impidiera. Ahora son obligatorios los cuatro jobs de
+[`ci.yml`](./.github/workflows/ci.yml): `detectar workspace`, `rustfmt`,
+`clippy` y `build & test` — este último es el que contiene la guarda de
+cobertura C4, así que **C4 pasa a ser una condición de fusión**, no solo una
+anotación. Con `strict: false`, para no obligar a re-sincronizar la rama antes
+de cada merge.
+
+Eso obligó a un cambio en `ci.yml`, y conviene entender por qué: el trigger de
+`pull_request` **ya no lleva filtro `paths:`**. Un check obligatorio que nunca
+llega a ejecutarse no queda en verde ni en rojo, sino *pendiente*, y bloquea la
+fusión indefinidamente; con el filtro puesto, cualquier PR que no tocara código
+Rust —empezando por los que abre el ciclo de auto-mejora, que son solo de
+documentación— habría quedado imposible de fusionar. Un job **omitido** sí es
+aceptable: la documentación oficial de GitHub dice que un check obligatorio
+necesita estado *successful*, *skipped* o *neutral*, así que `detect-workspace`
+puede seguir omitiendo los jobs de Rust sin bloquear nada. El filtro de `push`
+se conserva sin tocar.
+
+Queda un límite que conviene decir en voz alta en vez de descubrirlo el día que
+estorbe: `CODEOWNERS` es `* @PabloHurtadoGonzalo86`, es decir, el propio autor
+de casi todos los PRs, y GitHub no permite aprobar el pull request de uno
+mismo. Con `enforce_admins` desactivado, Pablo puede fusionar igualmente usando
+el bypass de administrador. O sea: para los bots la puerta está cerrada de
+verdad, y para Pablo sigue siendo disciplina, no imposición. Esa asimetría es
+deliberada —es la misma razón por la que `enforce_admins` está desactivado—,
+pero no hay que confundirla con una barrera técnica.
+
 **Candado de permisos activo desde el 2026-08-07.** Las dos capas anteriores
 bloquean el *merge*, no la *escritura*: entre que Claude edita un archivo y que
 alguien revisa el PR no había nada. [`.claude/settings.json`](./.claude/settings.json)
@@ -186,7 +218,10 @@ ya explica la nota correspondiente de `CHECKPOINTS.md`.
    ahí a propósito — corregir un escenario mal planteado sale barato,
    reescribir una implementación entera no.
 3. **Implementación** — Pablo escribe el código y sus tests en
-   `chapters/chNN-<slug>/`, hasta que los tests pasan en local.
+   `chapters/chNN-<slug>/`, **en una rama `capitulo-N`**, hasta que los tests
+   pasan en local. El porqué de la rama está en "Convención: specs Gherkin por
+   ejercicio", más abajo: el crate tiene que existir para poder implementar, y
+   en cuanto existe, la guarda C4 exige unos tests que todavía no puede haber.
 4. **Code review** — Claude revisa el resultado contra el `.feature`
    aprobado y contra `CHECKPOINTS.md`.
 5. **CI en verde** — `cargo fmt --all -- --check`,
@@ -239,6 +274,41 @@ entrar en el mismo commit — y eso aplica **cada vez que se añade un capítulo
 nuevo a `members`**, no solo la primera vez. La numeración sigue la misma
 convención que `docs-site/src/content/docs/capitulos/`
 (`ch00-introduccion.md` ya existe; dos dígitos, cero incluido).
+
+**Ese commit va en una rama de capítulo, no en `main`** (regla añadida el
+2026-08-07, después de romperlo de verdad). El consejo de arriba estaba
+incompleto y seguirlo literalmente sobre `main` dejó la CI en rojo: el commit
+`d0c3f28` del Capítulo 2 pasó `fmt`, `clippy`, `build` y los dos `cargo test`,
+y aun así el run `31204710953` acabó en *failure* por el sexto step, la guarda
+de cobertura C4. El motivo es un choque entre dos reglas del propio método que
+nadie había cruzado por escrito:
+
+- C2 aprueba el contrato **antes** de que exista código, y C3 necesita el crate
+  para poder empezar.
+- La guarda C4 usa la existencia de `chapters/chNN-<slug>/Cargo.toml` como
+  señal de *"ya hay código"*, y en ese instante pasa de avisar a **exigir** un
+  test por cada escenario `@sN`.
+
+Entre esos dos momentos hay una ventana —toda la implementación— en la que los
+tests todavía no pueden existir y `main` no puede estar verde. La guarda tiene
+razón; lo que estaba mal era dónde vivía el trabajo en curso.
+
+La salida no debilita nada, porque la infraestructura ya estaba construida para
+esto: [`ci.yml`](./.github/workflows/ci.yml) solo se dispara en push a `main` y
+en pull request contra `main`, así que **un push a una rama de capítulo no
+ejecuta ningún workflow**. Durante C3 no hay CI que pueda estar rota; la red de
+seguridad es la batería local, que son **seis** comandos y no cinco (el sexto
+es `bash .github/scripts/verificar-cobertura-c4.sh`, justo el que falla). Al
+terminar, el pull request corre la batería entera con la guarda C4 a plena
+potencia — que es exactamente el momento en que C4 debe ser exigible.
+
+La doctrina, dicha sin ambigüedad para que no se lea como la avería que este
+repositorio persigue:
+
+- **`main` está siempre en verde.** Sigue valiendo tal cual.
+- **Una rama de capítulo o un PR abierto PUEDEN estar en rojo**, y ese rojo es
+  información correcta: significa *"C4 todavía no está cumplido"*, no *"algo se
+  ha averiado"*. Lo que no puede pasar es que ese rojo llegue a `main`.
 
 Esa misma secuencia —el `.feature` se aprueba (C2) antes de que exista
 código— tiene un corolario de Cargo que conviene anotar aquí en vez de
@@ -340,6 +410,7 @@ error del compilador que no se ha verificado.
 | `.claude/settings.json`                      | Candado técnico: deniega editar el código de los ejercicios y preautoriza los comandos de verificación | Antes de tocar permisos o de dudar por qué algo pide confirmación |
 | `.claude/agents/`                            | Los nueve subagentes adaptados de la plantilla, con sus herramientas acotadas                       | Para invocar uno, o para entender qué puede hacer cada uno |
 | `.claude/README.md`                          | Qué se adoptó de la plantilla, qué se adaptó y cómo, y qué NO se reproduce — con el motivo de cada cosa | Antes de añadir o cambiar un subagente |
+| `.agents/skills/`, `.claude/skills/`, `skills-lock.json` | Material de terceros **vendorizado**, no escrito aquí: dos copias byte a byte del skill `rust-best-practices` de [apollographql/skills](https://github.com/apollographql/skills) (MIT), más el fichero de bloqueo que escribe su instalador. Atribución completa en [`LICENSE-THIRD-PARTY`](./LICENSE-THIRD-PARTY) | Si dudas de si un archivo de ahí es tuyo — no lo es; no lo edites a mano, se regenera |
 
 ## Por qué no hay un `AGENTS.md` separado
 

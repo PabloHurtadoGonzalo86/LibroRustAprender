@@ -13,6 +13,109 @@ añade como entrada nueva.
 
 ## Entradas
 
+- **2026-08-07** — **El trabajo de cada capítulo pasa a hacerse en una rama
+  `capitulo-N`, y los jobs de la CI pasan a ser checks obligatorios.** Lo
+  desencadenó un fallo real, no una revisión teórica: el commit `d0c3f28`
+  —andamiaje del Capítulo 2, `cargo init` + `rand 0.10.2` + miembro nuevo del
+  workspace— se comiteó a `main` y dejó la CI en rojo (run `31204710953`).
+  Pasaron `fmt`, `clippy`, `build` y los dos `cargo test`; falló **solo** el
+  sexto step, la guarda de cobertura C4, con `exit 1` y seis anotaciones, una
+  por escenario `@sN` sin test. La causa es un choque entre dos reglas propias
+  que nadie había cruzado por escrito: C2 aprueba el contrato *antes* de que
+  exista código, C3 necesita el crate para empezar, y la guarda usa la
+  existencia de `chapters/chNN/Cargo.toml` como señal de "ya hay código" — así
+  que durante **toda** la ventana de implementación `main` no podía estar
+  verde. Es la avería que la propia cabecera del script dice querer evitar
+  ("una CI que falla por una razón que no es el código entrena a ignorarla").
+  **La guarda no se tocó: es correcta.** Se corrigió dónde vive el trabajo en
+  curso. `d0c3f28` se revirtió de `main` (`5572c30`) y se conserva íntegro en
+  la rama `capitulo-2`; tras el revert los seis pasos vuelven a `exit 0` y la
+  guarda entra por su rama prevista ("aprobada, pero aún no hay `Cargo.toml`.
+  Se avisa, no se bloquea"). La salida no debilita nada porque la
+  infraestructura ya estaba construida para esto: `ci.yml` solo dispara en push
+  a `main` y en PR contra `main`, así que **un push a una rama de capítulo no
+  ejecuta ningún workflow**. Doctrina, dicha sin ambigüedad para que no se lea
+  como la misma avería: `main` siempre verde; una rama o un PR abierto **pueden**
+  estar en rojo, y ese rojo significa "C4 todavía no está cumplido", que es
+  información correcta. Se descartaron a propósito tres alternativas: un estado
+  `IMPLEMENTING` que apagara la guarda (es literalmente la segunda mitad de la
+  avería —"una CI que pasa sin haber comprobado nada"— y además el interruptor
+  no tendría salida forzada), detectar heurísticamente el `src/main.rs` recién
+  salido de `cargo init` (cubre el primer minuto de la ventana, no la ventana),
+  y no comitear hasta terminar (deja sin control de versiones justo la fase
+  donde más valor tiene). En el mismo cambio, **`required_status_checks`
+  pasa de `null` a exigir los cuatro jobs** (`detectar workspace`, `rustfmt`,
+  `clippy`, `build & test`): hasta hoy la protección de rama exigía revisión
+  pero **no** que la CI estuviera verde, así que un PR en rojo se podía
+  fusionar igual — comprobado por API. Como `build & test` es el job que
+  contiene la guarda, **C4 pasa a ser condición de fusión**. Eso obligó a
+  quitar el filtro `paths:` del trigger `pull_request` de `ci.yml`: un check
+  obligatorio que nunca llega a ejecutarse no queda verde ni rojo sino
+  *pendiente*, y habría dejado imposibles de fusionar los PR solo-documentación
+  que abre `auto-mejora.yml`. Un job **omitido** sí vale — la documentación
+  oficial de GitHub exige estado *successful*, *skipped* o *neutral* —, así que
+  `detect-workspace` sigue pudiendo omitir los jobs de Rust. Límite anotado sin
+  adornos: `CODEOWNERS` es `* @PabloHurtadoGonzalo86`, el propio autor de casi
+  todos los PR, y GitHub no permite auto-aprobarse; con `enforce_admins`
+  desactivado Pablo puede fusionar con el bypass de administrador. Para los
+  bots la puerta está cerrada; para Pablo sigue siendo disciplina, no
+  imposición. Commit directo, sin PR.
+
+- **2026-08-07** — **Auditoría multi-agente del repositorio** (44 agentes, cada
+  hallazgo sometido a un refutador independiente antes de darlo por bueno; 17
+  sobrevivieron). Cambios que salieron de ahí, además del anterior:
+  **(1)** La guarda C4 solo medía "de contrato hacia test", así que **borrar**
+  un `.feature` aprobado la devolvía a verde — el interruptor que la apagaba
+  dejaba de ser el marcador `Status:` (que sí falla cuando es ambiguo) y pasaba
+  a ser `rm`, que no falla nunca. Añadido el bloque `2bis`, que exige la
+  invariante contraria: ningún capítulo puede tener `Cargo.toml` sin ningún
+  `.feature`. Al probarlo apareció un segundo agujero encadenado: un `exit 0`
+  temprano cuando no existía **ningún** `.feature` en todo el repositorio dejaba
+  esa comprobación inalcanzable; retirado. Probado con el repo real más cuatro
+  fixtures (crate sin contrato → 1; `features/` vacía → 1; sin `chapters/` → 0;
+  capítulo conceptual sin crate → 0): los cinco casos dan el código esperado.
+  **(2)** `README.md` afirmaba listar "exactamente los comandos que ejecuta la
+  CI" y listaba cinco de seis, omitiendo justo la guarda C4 — la trampa
+  perfecta, y no hipotética: ese día los cinco documentados pasaban en local
+  mientras la CI estaba en rojo por el sexto. Corregido, con el enlace al run.
+  **(3)** La Tarea 2 de `auto-mejora.yml` no tenía la puerta de "no hay capítulo
+  en curso" que sí tiene la Tarea 1, así que el cron diario podía abrir un PR
+  reescribiendo la nota de teoría del capítulo que Pablo estuviera implementando.
+  Añadida. **(4)** `guard-sensitive-paths.yml` no vigilaba `.github/scripts/`:
+  un PR que neutralizara la propia guarda C4 no se etiquetaba. Añadido como
+  prefijo de directorio, y probado contra 16 rutas, tres de ellas adversarias
+  (`x/.github/scripts/evil.sh`, `CLAUDE.md.bak`, `.github/CODEOWNERS.bak`).
+  **(5)** Las 15 páginas del sitio pedían un `favicon.svg` inexistente:
+  `docs-site/public/` no existía y nunca estuvo versionado. Starlight define la
+  *ruta* por defecto pero no aporta el archivo (verificado en el paquete
+  instalado, `schemas/favicon.ts:16`), y `astro build` **no avisa** — salía
+  `exit 0` igualmente, que es por lo que el fallo llevaba tiempo escondido.
+  Creado el SVG, sin recursos externos. **(6)** La nota del Capítulo 2 decía que
+  "el contrato fija el intervalo `1..=100`", y es falso: el rango solo aparece
+  en la descripción del `Feature`, que la propia cabecera declara **no**
+  vinculante; ninguno de los seis escenarios lo menciona. Corregido en la nota y
+  anotado como cabo suelto en `progress/current.md` — el `.feature` no se tocó,
+  está `APPROVED`. **(7)** Añadida a la nota la advertencia de que en
+  `rand 0.10` `random_range` vive en el trait `RngExt`, no en `Rng`. La primera
+  redacción afirmaba de más ("o el código no compila") y la revisión la refutó
+  compilando: existe además una función libre homónima que no necesita ningún
+  trait en ámbito. Reescrito sobre dos hechos medidos aquí con `cargo 1.94.1` —
+  la función libre compila sin un solo `use` (`exit 0`); la forma de método con
+  solo `use rand::Rng;` sale `exit 101` con `error[E0599]`, citado literalmente.
+  **(8)** ~4.860 líneas de material de terceros (el skill `rust-best-practices`
+  de Apollo Graph, en dos copias byte a byte) estaban trackeadas **sin
+  atribución**, entradas en el commit `1379b15` mezcladas con código del
+  Capítulo 1 y bajo un mensaje que no mencionaba que se estuviera vendorizando
+  nada. Misma obligación legal que ya motivó este archivo el mismo día. Añadida
+  la sección a `LICENSE-THIRD-PARTY`, con el ancla determinada **comparando
+  árboles git** (`skills-lock.json` no registra commit ni versión) y con las dos
+  licencias en juego separadas. **(9)** `.claude/settings.local.json` conservaba
+  reglas de la suite de regresión de la guarda que preautorizaban
+  `rm -rf chapters/*/tests`, `cp … chapters/*/src/main.rs` y
+  `rm -f chapters/*/features/*` — escrituras dentro de justo lo que el candado
+  de `.claude/settings.json` existe para denegar. Vaciadas. Commit directo,
+  sin PR.
+
 - **2026-08-07** — Creado `LICENSE-THIRD-PARTY` y añadida la referencia
   cruzada en la sección de licencia del `README.md`. **Es una obligación legal,
   no una cortesía**: la plantilla de la que deriva buena parte del material de

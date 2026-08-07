@@ -27,7 +27,7 @@ de Rust sobre mutabilidad, errores y tipos.
 
 ## El contrato antes del código
 
-La spec propuesta vive en
+La spec aprobada vive en
 [`chapters/ch02-guessing-game/features/guessing_game.feature`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/blob/main/chapters/ch02-guessing-game/features/guessing_game.feature).
 Pablo la aprobó el **7 de agosto de 2026**: el checkpoint C2 está cerrado y
 los seis escenarios son vinculantes. La implementación puede empezar, pero el
@@ -140,6 +140,45 @@ de compatibilidad antes de implementar.
 | Reproducir literalmente los listados del libro | Capítulo 2 del libro | La rama `rand 0.8.5` descrita allí |
 | Usar la dependencia actual | API y Rand Book actuales | `rand 0.10.2`, `rng()` y `random_range` |
 
+**Aviso sobre la segunda fila, del tipo que cuesta una tarde entera:** en
+`rand 0.10`, `random_range` **no** es un método del trait `Rng`, sino del trait
+`RngExt`. Está declarado como `pub trait RngExt: Rng` en `src/rng.rs` del propio
+crate y publicado como
+[`rand::RngExt`](https://docs.rs/rand/0.10.2/rand/trait.RngExt.html) (verificado
+el 7 de agosto de 2026 por partida doble: contra la copia de `rand-0.10.2` del
+registro local de Cargo y contra docs.rs). `Rng`, en cambio, ya no se define en
+`rand`: se reexporta desde `rand_core`.
+
+El crate incluye `impl<R: Rng + ?Sized> RngExt for R {}`, así que cualquier
+generador cumple `RngExt` sin que haya que hacer nada. Pero en Rust un método de
+trait solo se puede invocar con el trait **en ámbito**, y ahí está la trampa:
+importar únicamente `rand::Rng` no habilita `random_range` como método. Hay que
+traer también `RngExt` — `rand::prelude` reexporta los dos a la vez.
+
+Conviene precisar que el problema es **solo** el de la forma de método, porque
+`rand 0.10.2` ofrece las dos: además del método de `RngExt`, hay una función
+libre homónima en la raíz del crate (declarada en su `src/lib.rs` bajo la
+*feature* `thread_rng`, que viene activada por defecto) que no necesita ningún
+trait en ámbito. Dicho de otro modo: no es cierto que "sin `RngExt` no compila";
+lo que no compila es la llamada **como método** sin el trait importado.
+
+Las dos afirmaciones se comprobaron compilándolas de verdad el 7 de agosto de
+2026, con `cargo 1.94.1` y `rand 0.10.2`. La forma de función libre compila sin
+un solo `use` (`exit 0`). La forma de método con solo `use rand::Rng;` sale con
+`exit 101` y este error, citado literalmente:
+
+```text
+error[E0599]: no method named `random_range` found for struct `ThreadRng`
+              in the current scope
+    |
+163 |     fn random_range<T, R>(&mut self, range: R) -> T
+    |        ------------ the method is available for `ThreadRng` here
+```
+
+Es un mensaje amable: el compilador señala que el método *existe* para ese tipo,
+que es exactamente la pista de que falta el trait en ámbito y no la dependencia.
+Cuál de las dos formas usar es una decisión de diseño de Pablo, no de esta nota.
+
 No se deben mezclar ambas columnas. La spec no nombra una API porque describe
 comportamiento, no una receta de implementación. Antes de crear el crate,
 elige una versión, consulta su documentación oficial y conserva coherentes
@@ -158,8 +197,22 @@ El juego necesita un secreto aleatorio, pero una prueba no debe depender de que
 la suerte genere un valor concreto ni de que dos ejecuciones salgan distintas:
 ambas son propiedades probabilísticas y dan tests frágiles.
 
-El contrato fija el intervalo inclusivo `1..=100`, pero no obliga a una técnica
-para controlar la aleatoriedad. La [guía oficial de `rand`](https://rust-random.github.io/book/quick-start.html)
+Conviene ser exacto sobre qué obliga aquí el contrato, porque es fácil dar de
+más por hecho. El intervalo inclusivo `1..=100` viene del libro, y dentro del
+`.feature` aparece solo en la cabecera de comentarios y en la descripción del
+`Feature`: ninguno de los seis escenarios `@s1`–`@s6` lo menciona. Y esa
+distinción no es una interpretación, la hace por escrito el propio archivo
+(«BINDING: the @sN scenarios below» / «NOT BINDING: this header and the Feature
+description»).
+
+La consecuencia, dicha sin adornos: tal y como está aprobado, el contrato **no**
+exige `1..=100`. Una implementación que usara otro rango pasaría igualmente los
+seis escenarios. Si Pablo quiere que el rango sea exigible, eso se decide en una
+revisión del contrato —un escenario nuevo, aprobado como tal en un C2
+posterior—, no dándolo por supuesto en esta página.
+
+El contrato tampoco obliga a una técnica para controlar la aleatoriedad. La
+[guía oficial de `rand`](https://rust-random.github.io/book/quick-start.html)
 documenta generadores con semilla fija para reproducibilidad. Usarlos o no, y
 dónde separar lógica comprobable de I/O, son decisiones de diseño de Pablo que
 el review evaluará después de C2. Publicar el secreto para facilitar una prueba
@@ -167,15 +220,37 @@ rompería el propio juego.
 
 ## Plan de implementación después de C2
 
-1. Aprobar o corregir la spec propuesta; cualquier cambio de requisito se hace
-   ahora, antes de Rust.
-2. Crear el crate y añadirlo al workspace junto con su primer `src/main.rs` en
-   el mismo commit, para no dejar la CI con un miembro incompleto.
+C2 ya está cerrado, así que el punto de partida es el contrato aprobado tal
+cual: los cambios de requisito, si los hubiera, van por una revisión del
+contrato, no por el código.
+
+Una advertencia antes de la lista, aprendida a base de romperlo. La versión
+anterior de esta página decía «crear el crate y añadirlo al workspace junto con
+su primer `src/main.rs` en el mismo commit, para no dejar la CI con un miembro
+incompleto». Eso es cierto, pero está incompleto, y seguirlo directamente sobre
+`main` dejó la CI en rojo de verdad (run `31204710953`). El motivo es la guarda
+C4: mientras el capítulo no tiene `Cargo.toml`, la guarda ve la spec aprobada,
+avisa y no bloquea; en cuanto ese `Cargo.toml` existe, pasa a exigir un test por
+cada escenario `@sN` —y en ese primer commit esos tests todavía no existen—.
+El andamiaje se revirtió de `main` y vive ahora en la rama `capitulo-2`.
+
+1. Trabajar en una **rama de capítulo** (`capitulo-2`), nunca directamente sobre
+   `main`. El commit que activa el crate deja el capítulo a medias por
+   definición, y `main` tiene que quedarse en verde.
+2. En esa rama, crear el crate con `cargo init` dentro de
+   `chapters/ch02-guessing-game/` —el directorio ya existe por su `features/`,
+   así que `cargo new` fallaría— y añadirlo a los `members` del `Cargo.toml`
+   raíz junto con su primer `src/main.rs` en el mismo commit, para no dejar el
+   workspace con un miembro incompleto.
 3. Añadir una sola dependencia `rand` y su `Cargo.lock` resuelto.
 4. Implementar tú el juego y sus tests, manteniendo comprobables los seis
    escenarios aprobados.
-5. Ejecutar formato, Clippy, build, ambos grupos de tests y la guarda C4; luego
-   pedir el review C5.
+5. Pasar la batería completa **en local** antes de publicar nada: `cargo fmt`,
+   Clippy, build, los dos grupos de tests y la guarda C4
+   (`.github/scripts/verificar-cobertura-c4.sh`). Es el paso que evita descubrir
+   en la CI lo que ya se podía saber en la propia máquina.
+6. Abrir el Pull Request de `capitulo-2` a `main`, dejar que la CI lo verifique
+   en limpio (C6) y pedir sobre él el review estricto C5.
 
 ## Contrato aprobado: qué se mantiene fijo
 
@@ -183,6 +258,11 @@ rompería el propio juego.
 - La entrada no numérica no muestra feedback de comparación y permite seguir.
 - EOF termina con código `0`, en vez de producir un bucle o un *panic*.
 - La spec no fuerza un API de `rand` ni una técnica de aleatoriedad.
+- **El rango `1..=100` no es exigible por el contrato**, aunque la teoría y el
+  libro lo den por supuesto: solo aparece en la descripción del `Feature`, que
+  la propia cabecera declara no vinculante. Queda anotado como cabo suelto en
+  `progress/current.md`, para decidirlo a propósito en vez de por descuido.
 
-El siguiente hito es C3: la implementación de Pablo y sus tests. Después se
-hará la revisión estricta C5 y la verificación C6 en GitHub Actions.
+El siguiente hito es C3: la implementación de Pablo y sus tests, en la rama
+`capitulo-2`. Después se hará la revisión estricta C5 y la verificación C6 en
+GitHub Actions, sobre el pull request que cierra el capítulo.

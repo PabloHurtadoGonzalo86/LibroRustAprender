@@ -2,10 +2,10 @@
 
 - **Capítulo en curso:** Capítulo 2 — *Programming a Guessing Game*.
 - **Fase:** implementación de Pablo (C3).
-- **Estado:** el Capítulo 1 está cerrado desde el 2026-08-07; no queda código
-  de ejercicio pendiente en él. Para el Capítulo 2 existe teoría verificada y
-  una spec Gherkin `APPROVED` por Pablo el 2026-08-07; ya puede existir código
-  bajo `chapters/ch02-guessing-game/`, escrito exclusivamente por Pablo.
+- **Dónde vive el trabajo en curso:** rama **`capitulo-2`**, no `main`.
+  El andamiaje del crate (commit `d0c3f28`) está ahí, intacto y pusheado.
+- **Estado de `main`:** verde. El Capítulo 1 sigue cerrado desde el
+  2026-08-07 y `main` no contiene todavía el crate del Capítulo 2.
 
 ## Qué está hecho
 
@@ -20,24 +20,76 @@
   documentación oficial actual de `rand`. La comparación entre el `rand 0.8.5`
   de los listados del libro y el API actual `rand 0.10.2` está documentada para
   no mezclar accidentalmente ambos APIs durante la implementación.
-- **Contrato aprobado.** Pablo aprobó explícitamente los seis escenarios de
-  `guessing_game.feature` el 2026-08-07; C2 queda cerrado y el archivo conserva
-  el sello de aprobación dentro de su cabecera.
-
-  La spec en
-  `chapters/ch02-guessing-game/features/guessing_game.feature` define los
+- **Contrato aprobado (C2).** Pablo aprobó explícitamente los seis escenarios
+  de `guessing_game.feature` el 2026-08-07; C2 queda cerrado y el archivo
+  conserva el sello de aprobación dentro de su cabecera. La spec define los
   observables del juego, incluidos entrada inválida y EOF, sin prescribir la
   estructura del código ni una API concreta de `rand`.
+- **Andamiaje del crate (inicio de C3).** Pablo creó el crate con
+  `cargo init`, declaró la dependencia `rand = "0.10.2"` y añadió el miembro al
+  workspace, todo en el commit `d0c3f28`. `src/main.rs` es todavía el
+  `Hello, world!` de la plantilla y `tests/` está vacío: la implementación
+  está empezada, no hecha.
+
+## El incidente del 2026-08-07, y por qué el trabajo se movió a una rama
+
+`d0c3f28` se comiteó a `main` y **dejó la CI en rojo** (run `31204710953`).
+No fue un fallo del andamiaje: `fmt`, `clippy`, `build` y los dos `cargo test`
+pasaron los cinco. Falló el sexto step, la guarda de cobertura C4, con `exit 1`
+y seis anotaciones — una por cada escenario `@s1`…`@s6` sin test.
+
+La causa es un choque real del método, que hasta ese día no estaba escrito en
+ninguna parte:
+
+1. C2 aprueba el contrato **antes** de que exista código.
+2. C3 necesita el crate para poder empezar, y crearlo hace aparecer
+   `chapters/chNN-<slug>/Cargo.toml`.
+3. La guarda C4 interpreta la existencia de ese manifiesto como *"ya hay
+   código"*, y pasa de avisar a **exigir** un test por cada `@sN`.
+
+Esos tests no pueden existir todavía. O sea: durante **toda** la ventana de
+implementación, `main` no podía estar en verde — que es exactamente la avería
+que la cabecera de la propia guarda dice querer evitar (*"una CI que falla por
+una razón que no es el código entrena a ignorarla"*).
+
+**La guarda no se tocó: es correcta.** Lo que se corrigió es dónde vive el
+trabajo en curso. `d0c3f28` se revirtió de `main` (commit `5572c30`) y se
+conserva íntegro en la rama `capitulo-2`. Tras el revert, los seis pasos de la
+CI vuelven a pasar en local con `exit 0`, y la guarda entra por la rama
+prevista para este estado: *"aprobada, pero aún no hay `Cargo.toml`. Se avisa,
+no se bloquea."*
+
+El detalle completo del cambio de proceso está en `progress/evolucion.md`.
+
+## Cómo se sigue trabajando a partir de ahora
+
+```bash
+git switch capitulo-2      # aquí vive el Capítulo 2
+```
+
+Un push a `capitulo-2` **no dispara ningún workflow**: `ci.yml` solo se ejecuta
+en push a `main` y en pull request contra `main`. Así que durante C3 no hay CI
+que pueda estar roja, y la red de seguridad es la batería local — los **seis**
+comandos, no cinco:
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo build --workspace --all-targets
+cargo test --workspace --all-targets
+cargo test --workspace
+bash .github/scripts/verificar-cobertura-c4.sh   # el que falló; no lo saltes
+```
 
 ## Qué falta, y en qué orden
 
-1. **Pablo implementa el juego y sus tests.** Claude no crea ni modifica
-   `src/` ni `tests/` del ejercicio. Antes de escribir la primera línea habrá
-   que añadir el miembro del capítulo al workspace junto con su primer
-   `src/main.rs` en el mismo commit para no romper la CI.
-2. **Code review C5, CI C6 y cierre C7.** Cuando el juego exista, Claude lo
-   revisará contra la spec aprobada; después se comprobarán la batería local,
-   los jobs de GitHub Actions y la documentación de cierre.
+1. **Pablo implementa el juego y sus tests**, en la rama `capitulo-2`. Claude
+   no crea ni modifica `src/` ni `tests/` del ejercicio.
+2. **Batería local completa en verde**, incluida la guarda C4 con sus seis
+   escenarios cubiertos.
+3. **Pull request de `capitulo-2` a `main`.** Ahí corre la CI entera y la
+   guarda C4 a plena potencia, que es el momento en que C4 debe ser exigible.
+4. **Code review C5, CI C6 y cierre C7.**
 
 ## Decisiones de alcance ya tomadas
 
@@ -51,6 +103,21 @@
   propiedad probabilística y produciría una prueba inestable. La elección de
   cómo hacer reproducible la aleatoriedad para los tests pertenece al diseño de
   Pablo, no al contrato.
-- El contrato no impone un API de `rand`. La nota distingue el API histórico
-  del libro (`0.8.5`) del actual (`0.10.2`) para que Pablo elija una sola línea
-  compatible y no las mezcle.
+- **Pablo eligió la línea `rand 0.10.2`** (el API actual), no el `rand 0.8.5`
+  de los listados del libro. Las dos columnas de la tabla de la nota no se
+  mezclan: a partir de aquí, la fuente de verdad es la documentación actual
+  de `rand`.
+
+## Cabo suelto detectado en el contrato (no bloqueante)
+
+El rango `1..=100` aparece **solo en la descripción del `Feature`**, que la
+propia cabecera del archivo declara *no vinculante*
+(`NOT BINDING: this header and the Feature description`). Ninguno de los
+escenarios `@s1`…`@s6` lo fija: los que nombran un secreto usan el 42.
+
+O sea: tal y como está aprobado, el contrato **no obliga** al rango. No se ha
+tocado el `.feature` — está `APPROVED` y eso lo hace intocable para Claude.
+Queda anotado aquí para que Pablo decida: o se deja así (el rango vive en la
+teoría y en el libro, no en el contrato), o se abre una revisión explícita del
+contrato para añadir un escenario que lo fije. Cualquiera de las dos es
+defendible; darlo por hecho sin decidirlo, no.

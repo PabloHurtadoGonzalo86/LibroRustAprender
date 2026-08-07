@@ -78,3 +78,110 @@ Texto íntegro de la licencia, según exige su propia cláusula de atribución:
     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
+
+
+Skill rust-best-practices — Apollo Graph, Inc.
+---------------------------------------------
+
+Origen inmediato: https://github.com/apollographql/skills
+Anclado al commit: 2075a99312818a9a775fc83bf3fbb29a475e716e
+Licencia: MIT — Copyright (c) 2024 Apollo Graph, Inc.
+
+Origen del contenido: https://github.com/apollographql/rust-best-practices
+Licencia: Apache-2.0
+
+A diferencia de la sección anterior, aquí no hay adaptación ninguna: es
+material de terceros copiado tal cual dentro de este repositorio y trackeado en
+git. Son 4.860 líneas contadas con wc -l, más las 10 de skills-lock.json. Estado
+a fecha 2026-08-07:
+
+  .agents/skills/                Copia literal, sin modificar, del skill
+    rust-best-practices/         rust-best-practices de apollographql/skills:
+                                 SKILL.md (94 líneas) y references/
+                                 chapter_01.md .. chapter_09.md (2.336
+                                 líneas). Es la copia en el layout genérico
+                                 de Agent Skills.
+
+  .claude/skills/                Segunda copia del mismo material, byte a
+    rust-best-practices/         byte idéntica a la anterior (el árbol git
+                                 de las dos es el mismo), en el layout que
+                                 lee Claude Code. Otras 2.430 líneas.
+
+  skills-lock.json               Lo escribe la herramienta de instalación,
+                                 no este repositorio. Declara el origen
+                                 (source "apollographql/skills", sourceType
+                                 "autoskills-registry") y un computedHash,
+                                 pero no un commit ni una versión del
+                                 repositorio de origen.
+
+Los veintiún archivos entraron en git en el commit 1379b15 (2026-08-07, autor
+Pablo Hurtado Gonzalo), mezclados en el mismo commit con código del Capítulo 1.
+El mensaje de ese commit —"Add chapters on Generics, Type State Pattern,
+Comments vs Documentation, and Understanding Pointers"— describe los capítulos
+6 a 9 del material de terceros, no un cambio de este repositorio, y no menciona
+que se estuviera vendorizando nada; por eso el material estuvo trackeado sin
+atribución.
+
+Como skills-lock.json no registra commit ni versión, el ancla de arriba no está
+copiada de ahí: se ha determinado comparando árboles. El árbol git de la copia
+vendorizada —73bee942cb621e4ee7f2c3f86de01ab09638ee5d, el mismo para .agents/ y
+para .claude/skills/— coincide exactamente con el de skills/rust-best-practices
+en el commit 2075a99 de apollographql/skills (2026-03-06, "fix: fix broken
+links and grammar/typo issues"). El origen se movió después, el 2026-07-28, en
+a92c1b2 ("docs: sync rust best practices handbook updates"), que subió
+metadata.version de "1.1.0" a "1.1.1"; la copia de aquí sigue diciendo "1.1.0",
+así que está desactualizada respecto a main.
+
+Hay dos licencias en juego y conviene no mezclarlas. El origen inmediato
+—apollographql/skills, de donde salieron literalmente estos archivos— es MIT, y
+el propio SKILL.md lo declara en su cabecera YAML (`license: MIT`). Pero el
+texto de references/chapter_01.md .. chapter_09.md es una reproducción casi
+literal de book/chapter_01.md .. chapter_09.md del manual
+apollographql/rust-best-practices, que se publica bajo Apache-2.0. Comprobado
+sobre chapter_02.md: frente al manual, las únicas diferencias son una errata
+corregida (`--all-feature` → `--all-features`) y el salto de línea final.
+
+Lo que NO se ha podido verificar, y queda pendiente de que lo confirme Pablo:
+no se ha encontrado ninguna declaración explícita de Apollo que relicencie bajo
+MIT el texto del manual al empaquetarlo como skill. Apollo Graph, Inc. es
+titular de los dos repositorios, así que puede hacerlo, pero eso es una
+inferencia razonable, no un hecho comprobado. Mientras tanto se cumplen las dos
+licencias a la vez: el texto MIT se reproduce íntegro más abajo, y una copia
+completa de la Apache-2.0 ya vive en LICENSE-APACHE, en la raíz de este
+repositorio. Verificado también por ausencia: apollographql/rust-best-practices
+no tiene archivo NOTICE (HTTP 404 sobre esa ruta), y su LICENSE conserva sin
+rellenar la plantilla del apéndice ("Copyright [yyyy] [name of copyright
+owner]"), así que no hay más línea de copyright que reproducir que la de
+Apollo.
+
+Nota de mantenimiento, no de licencia: las dos copias son el mismo contenido
+duplicado. El README de apollographql/skills documenta que su instalador deja
+elegir entre enlace simbólico y copia, y entre ámbito de proyecto (comiteado) y
+global — cuál de esas opciones produjo este estado concreto no está verificado.
+Si algún día se decide dejar de trackear el material, esta sección deja de
+aplicar; mientras siga en git, la atribución es obligatoria.
+
+Texto íntegro de la licencia del origen inmediato, según exige su propia
+cláusula de atribución:
+
+    MIT License
+
+    Copyright (c) 2024 Apollo Graph, Inc.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.

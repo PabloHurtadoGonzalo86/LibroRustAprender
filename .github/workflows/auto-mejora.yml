@@ -112,7 +112,20 @@ jobs:
 
             ## Tarea 2 — mantenimiento de la documentación ya publicada
 
-            Revisa una porción de
+            Vuelve a leer `progress/current.md` antes de empezar. Si declara
+            un capítulo en curso, ese capítulo queda fuera de esta tarea: no
+            toques su nota de teoría en
+            `docs-site/src/content/docs/capitulos/chNN-<slug>.md` ni ninguna
+            otra página suya, ni siquiera para corregir algo que te parezca
+            claramente mejorable. Pablo la está usando en ese momento como
+            material de referencia para implementar (checkpoint C3 de
+            `CHECKPOINTS.md`), y reescribírsela a mitad de camino le
+            cambiaría el material bajo los pies. El resto de la
+            documentación ya publicada sí puedes revisarla con normalidad; y
+            si el capítulo en curso resulta ser lo único que quedaba por
+            revisar hoy, no hagas nada en esta tarea.
+
+            Revisa una porción del resto de
             `docs-site/src/content/docs/capitulos/` (prioriza la que lleve
             más tiempo sin revisarse, para no repetir siempre el mismo
             capítulo) contra su fuente oficial. Si encuentras una

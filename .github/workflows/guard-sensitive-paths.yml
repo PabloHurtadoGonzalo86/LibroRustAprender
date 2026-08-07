@@ -58,18 +58,22 @@ jobs:
           files="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')"
           # Rutas sensibles de ESTE repositorio:
           #   .github/workflows/  — la CI y los bots (incluido este guardián)
+          #   .github/scripts/    — las guardas mecánicas que ejecuta la CI
+          #                         (verificar-cobertura-c4.sh hace cumplir C4:
+          #                         neutralizarla o borrarla debe saltar a la
+          #                         vista igual que tocar el propio workflow)
           #   .github/CODEOWNERS  — quién tiene que revisar
           #   .claude/            — permisos y subagentes de Claude
           #   CLAUDE.md           — el mandato: la regla innegociable vive ahí
           #   CHECKPOINTS.md      — el criterio de cierre de capítulo
           #   chapters/**/features/*.feature — los contratos ya aprobados
-          sensitive="$(printf '%s\n' "$files" | grep -E '^(\.github/workflows/|\.github/CODEOWNERS$|\.claude/|CLAUDE\.md$|CHECKPOINTS\.md$|chapters/.*/features/.*\.feature$)' || true)"
+          sensitive="$(printf '%s\n' "$files" | grep -E '^(\.github/workflows/|\.github/scripts/|\.github/CODEOWNERS$|\.claude/|CLAUDE\.md$|CHECKPOINTS\.md$|chapters/.*/features/.*\.feature$)' || true)"
           if [ -z "$sensitive" ]; then
             echo "Sin rutas sensibles tocadas en este PR."
             echo "- Sin rutas sensibles en este PR." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          echo "::warning title=Cambio en rutas sensibles::Este PR toca el mandato, los permisos de Claude, la CI o un contrato Gherkin aprobado. Requiere revisión reforzada (ver CLAUDE.md, 'Defensa en profundidad')."
+          echo "::warning title=Cambio en rutas sensibles::Este PR toca el mandato, los permisos de Claude, la CI o sus guardas, o un contrato Gherkin aprobado. Requiere revisión reforzada (ver CLAUDE.md, 'Defensa en profundidad')."
           {
             echo "## ⚠️ Rutas sensibles modificadas"
             echo ""
@@ -82,7 +86,7 @@ jobs:
           # `gh label create` sin --repo fallarían con "not a git repository".
           # No bloqueante por diseño.
           gh label create permissions-change --repo "$REPO" --color b60205 \
-            --description "El PR toca el mandato, los permisos de Claude, la CI o un .feature aprobado: requiere revisión reforzada" --force || true
+            --description "El PR toca el mandato, los permisos de Claude, la CI o sus guardas, o un .feature aprobado: requiere revisión reforzada" --force || true
           gh api -X POST "repos/$REPO/issues/$PR/labels" -f "labels[]=permissions-change" >/dev/null \
             || echo "::warning::No se pudo aplicar la etiqueta permissions-change; revísalo manualmente."
           exit 0

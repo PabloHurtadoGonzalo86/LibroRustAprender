@@ -13,6 +13,14 @@ export default defineConfig({
       title: 'LibroRustAprender',
       description:
         'Documentación del recorrido de Pablo Hurtado Gonzalo aprendiendo Rust con "The Rust Programming Language": teoría por capítulo, ejercicios revisados con estándar profesional y el método de trabajo seguido con Claude.',
+      // No se declara `favicon` a propósito: el valor por defecto de
+      // Starlight ya es '/favicon.svg' y es el correcto. Ese archivo vive en
+      // docs-site/public/favicon.svg (Starlight define la ruta, pero no
+      // incluye ningún icono; lo pone el proyecto). Astro le antepone el
+      // `base` de arriba al construir, de ahí el /LibroRustAprender/ del
+      // <link rel="shortcut icon"> de las páginas generadas. Si se borra
+      // public/, el sitio vuelve a pedir un favicon que no existe.
+      // Referencia oficial: https://starlight.astro.build/reference/configuration/#favicon
       defaultLocale: 'root',
       locales: {
         root: { label: 'Español', lang: 'es' },

@@ -66,6 +66,17 @@ siguiente.
 > comprobado nada: `cargo test` con cero tests imprime `running 0 tests` y sale
 > con `0` — y eso ocurrió de verdad aquí.
 >
+> **Desde el 2026-08-07 comprueba también la dirección contraria**: que ningún
+> capítulo tenga crate (`Cargo.toml`) sin ningún `.feature`. Sin eso, la guarda
+> medía solo "de contrato hacia test", y **borrar** un contrato aprobado la
+> devolvía a verde: sin `.feature` no había escenarios que reclamar, así que el
+> interruptor que la apagaba dejaba de ser el marcador `Status:` —que sí falla
+> cuando es ambiguo— y pasaba a ser `rm`, que no falla nunca. En el mismo
+> arreglo desapareció un `exit 0` temprano que se disparaba cuando no existía
+> **ningún** `.feature` en todo el repositorio, y que dejaba esa comprobación
+> inalcanzable. Un capítulo puramente conceptual no tiene crate (ver la nota del
+> final), así que no puede provocar un falso positivo.
+>
 > **Lo que la guarda NO comprueba, y sigue siendo trabajo del review (C5):**
 > mide el *nombre* del test, no su aserción — un `fn s2_lo_que_sea() {}` vacío
 > la satisface. Tampoco distingue entre varios ejercicios de un mismo capítulo,

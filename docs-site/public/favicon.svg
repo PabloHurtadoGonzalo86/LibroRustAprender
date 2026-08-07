@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="LibroRustAprender">
+  <title>LibroRustAprender</title>
+  <!--
+    Favicon del sitio. Starlight no trae ningún archivo de icono: su esquema
+    (node_modules/@astrojs/starlight/schemas/favicon.ts) solo define la RUTA
+    por defecto '/favicon.svg', que la documentación oficial manda servir
+    desde public/ — https://starlight.astro.build/reference/configuration/
+    (campo `favicon`). Faltaba el archivo, no la configuración.
+
+    Tres decisiones, con su porqué:
+
+    1. La "R" está dibujada como <path>, no como <text>. Un <text> dependería
+       de la fuente que tenga instalada quien mire la pestaña, y el resultado
+       cambiaría de una máquina a otra; un trazo geométrico se renderiza igual
+       en todas partes y mantiene el SVG autocontenido (sin fuentes ni
+       imágenes externas, que es lo que se pedía).
+
+    2. El azulejo de color sólido resuelve el modo claro y el oscuro de una
+       sola vez: el icono lleva su propio fondo, así que no depende del color
+       de la barra de pestañas. El blanco sobre este naranja da un contraste
+       de ~4,7:1 (calculado con la fórmula WCAG a partir del hex), por encima
+       del 3:1 que se exige a un elemento gráfico.
+
+    3. No se reproduce el engranaje del logotipo de Rust, a propósito: es una
+       marca registrada y la política oficial pide no aparentar respaldo
+       oficial. Una inicial sobre un azulejo no imita el logotipo.
+
+    NO VERIFICADO: el naranja #CE422B es un tono óxido elegido para este
+    sitio, no un valor de marca. La guía oficial de logotipo y medios de la
+    Rust Foundation (rustfoundation.org/policies/logo-policy-and-media-guide/)
+    se consultó el 2026-08-07 y no publica ningún código hexadecimal, así que
+    no puede afirmarse que este sea "el color oficial de Rust".
+  -->
+  <rect width="32" height="32" rx="7" fill="#CE422B"/>
+  <path d="M11 8V24M11 8h6a4 4 0 0 1 0 8h-6M15.5 16L21 24"
+        fill="none" stroke="#FFFFFF" stroke-width="3.2"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

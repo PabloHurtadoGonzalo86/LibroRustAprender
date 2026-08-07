@@ -11,7 +11,9 @@ Este repositorio (y el trabajo dentro de él) sigue estas reglas, capítulo a ca
 1. **Explicación teórica** — resumen claro y técnicamente preciso de los conceptos del capítulo (ownership, borrowing, lifetimes, seguridad de memoria, abstracciones de coste cero...), explicando el *porqué* de las reglas de Rust, no solo el *qué*. Vive en el sitio de documentación [`docs-site/`](./docs-site) (publicado en <https://pablohurtadogonzalo86.github.io/LibroRustAprender/>).
 2. **Ejercicio(s) práctico(s)** — uno o varios proyectos/ejercicios proporcionales al nivel del capítulo, que resuelven un problema real o simulan un caso de uso técnico, no ejercicios de juguete. Viven en [`chapters/`](./chapters), como *crates* independientes dentro de un Cargo workspace, con su especificación de aceptación en Gherkin.
 3. **Code review estricto** — cada ejercicio se revisa con el estándar de una empresa de primer nivel: manejo de errores, eficiencia de memoria, diseño de API, paso por referencia vs. propiedad, y limpieza de `clippy`/`rustfmt`.
-4. **Cero fallos, cero errores, cero warnings** — antes de cualquier commit a `main`, el workspace completo debe compilar, pasar sus tests y pasar `clippy`/`rustfmt` sin advertencias. La CI de GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) lo aplica automáticamente en cada push y pull request que toque código Rust.
+4. **Cero fallos, cero errores, cero warnings** — antes de que nada llegue a `main`, el workspace completo debe compilar, pasar sus tests y pasar `clippy`/`rustfmt` sin advertencias. La CI de GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) lo aplica automáticamente, y desde el 2026-08-07 sus cuatro jobs son **checks obligatorios** de la protección de rama: un pull request con la CI en rojo ya no se puede fusionar.
+
+   Esa regla es sobre **`main`**, no sobre el trabajo en curso. El ejercicio de cada capítulo se implementa en una **rama `capitulo-N`**, y esa rama —o su pull request— **puede estar en rojo mientras se trabaja**: significa "el checkpoint C4 todavía no está cumplido", que es información correcta y no una avería. El porqué (el crate tiene que existir para poder implementar, y en cuanto existe la guarda C4 exige unos tests que aún no puede haber) está explicado en [`CLAUDE.md`](./CLAUDE.md). Lo que no puede ocurrir es que ese rojo llegue a `main`.
 
 El criterio objetivo y verificable de cada uno de estos cuatro pasos —qué tiene que ser cierto para dar un capítulo por cerrado— vive en [`CHECKPOINTS.md`](./CHECKPOINTS.md). La regla más importante de todas, que Pablo es siempre quien escribe el código de los ejercicios y Claude nunca lo hace por él, está detallada en [`CLAUDE.md`](./CLAUDE.md) y en la página [Los límites de Claude](https://pablohurtadogonzalo86.github.io/LibroRustAprender/metodo/limites/) del sitio.
 
@@ -31,7 +33,9 @@ LibroRustAprender/
 │       ├── memoria/      # Presentación del sistema de memoria de patrones
 │       └── referencia/   # Glosario y enlaces oficiales
 ├── chapters/             # Un crate de Cargo por capítulo con ejercicios de código (workspace).
-│                         # Desde el 2026-08-07: ch01-getting-started/ con su Cargo.toml, src/ y features/.
+│                         # ch01-getting-started/ — cerrado, con su Cargo.toml, src/ y features/.
+│                         # ch02-guessing-game/   — en curso: en `main` solo existe su features/;
+│                         #                         el crate vive en la rama `capitulo-2` (ver CLAUDE.md).
 ├── memoria/              # Memoria local de patrones de Rust reutilizables (fuente canónica)
 ├── progress/             # current.md (capítulo en curso), history.md (bitácora) y evolucion.md (registro de método/proceso)
 ├── CHECKPOINTS.md        # Checklist canónica de cierre de capítulo (C1–C7)
@@ -42,6 +46,8 @@ LibroRustAprender/
 ```
 
 El workspace nació con el Capítulo 1 (*Getting Started*): el `Cargo.toml` raíz y el crate `chapters/ch01-getting-started/` se comitearon el 2026-08-07. La regla que lo hizo posible sigue vigente para cada capítulo nuevo que se añada a `members`: **el `Cargo.toml` raíz y el `src/main.rs` del capítulo tienen que entrar en el mismo commit**. Se comprobó ejecutándolo con `cargo 1.94.1` — un `Cargo.toml` raíz sin miembros, con un miembro inexistente, o con un miembro que todavía no tiene `src/main.rs`, hace que `cargo build`/`test`/`check` salga con **exit 101** y deja la CI en rojo. El detalle está en la [nota del Capítulo 1](https://pablohurtadogonzalo86.github.io/LibroRustAprender/capitulos/ch01-getting-started/).
+
+**Y ese commit va en una rama `capitulo-N`, nunca directo a `main`.** La regla de arriba, tal cual, estaba incompleta: activar un capítulo nuevo hace aparecer su `Cargo.toml`, y en ese preciso instante la guarda de cobertura C4 deja de avisar y pasa a exigir un test por cada escenario `@sN` del contrato ya aprobado — tests que no pueden existir todavía, porque la implementación acaba de empezar. Seguir la regla literalmente sobre `main` dejó la CI en rojo de verdad el 2026-08-07. La guarda es correcta; lo que estaba mal era dónde vivía el trabajo en curso. Un push a una rama de capítulo no dispara ningún workflow, y la batería completa vuelve a correr al abrir el pull request de cierre. El razonamiento entero está en [`CLAUDE.md`](./CLAUDE.md) y el registro del cambio en [`progress/evolucion.md`](./progress/evolucion.md).
 
 ## Progreso
 
@@ -81,9 +87,14 @@ cargo test --workspace --all-targets       # tests: cubre los benches, pero NO l
 cargo test --workspace                     # tests: cubre los doc-tests, pero NO los benches
 cargo clippy --workspace --all-targets --all-features -- -D warnings   # lint estricto
 cargo fmt --all -- --check                 # formato
+bash .github/scripts/verificar-cobertura-c4.sh   # guarda C4: cada @sN tiene su test
 ```
 
-Estos son exactamente los comandos que ejecuta la CI. El workflow se dispara en cada push o PR que toque `**/*.rs`, `**/Cargo.toml`, `**/Cargo.lock` o el propio `ci.yml`, y un job previo (`detect-workspace`) omite los tres jobs de Rust mientras no exista el `Cargo.toml` raíz.
+Son **seis** comandos, y el sexto es el que más veces va a fallar. La guarda de cobertura C4 comprueba lo que exige el checkpoint C4 de [`CHECKPOINTS.md`](./CHECKPOINTS.md): que cada escenario `@sN` de un `.feature` **aprobado** tenga al menos un test de Rust cuyo nombre lo mencione. Existe porque los cinco comandos de cargo pueden pasar en verde **sin haber comprobado nada** — `cargo test` con cero tests imprime `running 0 tests` y sale con `0`.
+
+No es una hipótesis: el 2026-08-07, el commit que abría el Capítulo 2 pasó los cinco comandos de cargo y aun así dejó la CI en rojo por el sexto ([run 31204710953](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/actions/runs/31204710953)). Quien ejecute solo los cinco primeros verá todo en verde mientras la CI está fallando. Ejecuta los seis.
+
+El workflow se dispara en cada **push a `main`** que toque `**/*.rs`, `**/Cargo.toml`, `**/Cargo.lock`, `**/*.feature`, el propio `ci.yml` o el script de la guarda; y en **cualquier pull request** contra `main`, sin filtro de rutas (hace falta que sea así para que los checks obligatorios de la protección de rama no se queden pendientes para siempre — el motivo completo está comentado en `ci.yml`). Un job previo, `detect-workspace`, omite los tres jobs de Rust mientras no exista el `Cargo.toml` raíz.
 
 Los dos comandos de test **no son redundantes**: `--all-targets` hace falta solo por los *benches*, y el conjunto por defecto solo por los doc-tests (los *examples* los cubren los dos). La matriz completa, verificada en local rompiendo a propósito un target de cada tipo, está comentada en [`ci.yml`](./.github/workflows/ci.yml) y explicada en la [nota del Capítulo 1](https://pablohurtadogonzalo86.github.io/LibroRustAprender/capitulos/ch01-getting-started/).
 

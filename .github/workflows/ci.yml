@@ -16,18 +16,29 @@ on:
       # tiene que disparar una ejecución.
       - "**/*.feature"
       - ".github/scripts/verificar-cobertura-c4.sh"
+  # OJO: el trigger de pull_request NO lleva filtro `paths:`, a diferencia del
+  # de `push`. Es deliberado y es la condición para que la protección de rama
+  # pueda exigir estos jobs como "required status checks" (activados el
+  # 2026-08-07).
+  #
+  # El motivo: un check obligatorio que NUNCA llega a ejecutarse no se queda en
+  # verde ni en rojo — se queda *pendiente*, y bloquea la fusión para siempre.
+  # Con un filtro `paths:` aquí, cualquier PR que no tocara código Rust (por
+  # ejemplo los que abre `auto-mejora.yml`, que son solo de documentación) no
+  # dispararía el workflow y quedaría imposible de fusionar.
+  #
+  # Un job OMITIDO sí es aceptable, en cambio: la documentación oficial de
+  # GitHub dice literalmente que "Required status checks must have a
+  # `successful`, `skipped`, or `neutral` status before collaborators can make
+  # changes to a protected branch". Por eso `detect-workspace` puede seguir
+  # omitiendo los tres jobs de Rust sin bloquear nada.
+  # https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+  #
+  # El coste es un run de ~30 s en PRs que no tocan Rust. El filtro de `push`
+  # se conserva intacto, así que el ahorro donde de verdad importa (los commits
+  # directos de documentación a `main`) no cambia.
   pull_request:
     branches: [main]
-    paths:
-      - "**/*.rs"
-      - "**/Cargo.toml"
-      - "**/Cargo.lock"
-      - ".github/workflows/ci.yml"
-      # Los .feature entran porque la guarda de cobertura C4 (último step) los
-      # lee: aprobar una spec cambia lo que la CI tiene que exigir, así que
-      # tiene que disparar una ejecución.
-      - "**/*.feature"
-      - ".github/scripts/verificar-cobertura-c4.sh"
 
 env:
   CARGO_TERM_COLOR: always
