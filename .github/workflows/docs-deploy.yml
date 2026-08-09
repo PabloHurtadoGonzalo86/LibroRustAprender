@@ -30,6 +30,27 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # Historial COMPLETO, no el clon superficial que hace por defecto
+          # `actions/checkout` (fetch-depth: 1). Hace falta por `lastUpdated:
+          # true` de Starlight, que saca la fecha de "Última actualización" de
+          # cada página del historial de git del archivo. Su documentación lo
+          # avisa: "this feature relies on your repository's Git history and may
+          # not be accurate on some deployment platforms performing shallow
+          # clones".
+          #
+          # No es teórico: sin esto, con un solo commit en el clon, TODAS las
+          # páginas mostraban la fecha del último despliegue en vez de la suya.
+          # Comprobado sobre el sitio publicado el 2026-08-09 — la Introducción,
+          # "Los límites de Claude" y el Glosario declaraban las tres el mismo
+          # instante (13:03:02Z, el del merge), cuando limites.md no se tocaba
+          # desde el 2026-08-07.
+          #
+          # Importa más de lo que parece: GitHub Pages sirve todo con
+          # `Cache-Control: max-age=600` y no deja cambiarlo, así que esa fecha
+          # es la única señal fiable para distinguir "esta página no ha
+          # cambiado" de "estoy viendo una copia vieja de la caché".
+          fetch-depth: 0
       - name: Instalar, construir y subir el sitio
         uses: withastro/action@v6
         with:
