@@ -4,8 +4,21 @@ Licencias de terceros
 Este repositorio incluye material derivado de proyectos de terceros. La
 licencia propia de LibroRustAprender (doble MIT / Apache-2.0, ver LICENSE-MIT y
 LICENSE-APACHE) cubre el material original; lo que se lista aquí conserva la
-licencia de su origen, y esa licencia se reproduce íntegra más abajo tal y como
-ella misma exige.
+licencia de su origen, y esa licencia se satisface más abajo de la forma que
+ella misma exige — que no siempre es la misma forma:
+
+  - La MIT exige literalmente que su aviso "shall be included in all copies or
+    substantial portions of the Software", así que su texto se reproduce íntegro
+    en cada sección que la necesita.
+  - La Apache-2.0 no obliga a incrustarla en este archivo: basta con entregar una
+    copia a quien reciba la obra, y esa copia ya vive en LICENSE-APACHE, en la
+    raíz del repositorio.
+  - La CC BY 4.0 permite en su Sección 3(a)(1)(C) indicar la licencia
+    "including the text of, or the URI or hyperlink to, this Public License",
+    así que para ella se reproduce el enlace y no las 396 líneas de su texto.
+
+La última sección, la de Comprehensive Rust, es además de otra naturaleza: ahí
+no hay material copiado dentro de este repositorio, y así se explica en ella.
 
 
 TemplateSSDUncleBob — Cenit Digital
@@ -185,3 +198,118 @@ cláusula de atribución:
     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
+
+
+Comprehensive Rust — Google LLC
+-------------------------------
+
+Origen: https://github.com/google/comprehensive-rust
+Sitio publicado: https://google.github.io/comprehensive-rust/
+Consultado sobre la rama main el 2026-08-09.
+Licencias: Apache-2.0 (código) y CC-BY-4.0 (contenido). Ver el desglose abajo.
+
+A diferencia de las dos secciones anteriores, aquí NO hay material de terceros
+copiado dentro de este repositorio. Ni un archivo, ni un fragmento de código. Lo
+que hay es una sección de documentación —docs-site/src/content/docs/
+comprehensive-rust/— que enlaza el curso, lo mapea contra el temario del libro
+oficial de Rust y explica su contenido con redacción propia en español, más
+citas literales cortas, entrecomilladas, en su inglés original y con enlace a la
+página de la que salen.
+
+Esa distinción importa para saber qué obliga y qué no, así que se dice explícito
+en vez de dejarlo implícito:
+
+  LO QUE NO DISPARA NINGUNA OBLIGACIÓN. La CC BY 4.0 define "Share" como
+  proveer material al público por un medio "that requires permission under the
+  Licensed Rights" (Sección 1(i) de su texto). Enlazar el curso y explicar sus
+  ideas con palabras propias no requiere permiso de copyright, así que no es
+  "Share" y no activa las condiciones de la licencia. La propia licencia lo
+  refuerza en su Sección 2(a)(2): donde rigen excepciones y limitaciones al
+  copyright, "this Public License does not apply, and You do not need to comply
+  with its terms and conditions".
+
+  LO QUE SÍ LA DISPARA. Reproducir su prosa o sus ejemplos de código. Este
+  repositorio reproduce solo citas literales cortas, siempre con enlace a su
+  página de origen; y NO reproduce ninguno de sus ejemplos de código, ni
+  siquiera parcialmente. Esa segunda decisión no es solo de licencia: la regla
+  no negociable de CLAUDE.md es que el código de los ejercicios lo escribe
+  Pablo, y los ejercicios del curso publican su solución a un clic.
+
+  POR QUÉ EXISTE ESTA SECCIÓN DE TODOS MODOS. Por el mismo criterio que ya se
+  aplicó a Cenit Digital y a Apollo Graph: es más barato atribuir de más que
+  descubrir tarde que faltaba. Y porque las citas literales sí quedan cubiertas
+  por la obligación, aunque el resto de la sección no.
+
+Desglose de licencias, verificado por descarga el 2026-08-09:
+
+  Código                       Apache-2.0. El README del curso lo dice literal:
+  (incluidos los ejemplos      "All source code files and code examples embedded
+   incrustados en los .md)     in the documentation are licensed under the
+                               Apache License, Version 2.0". Un mismo archivo
+                               .md puede llevar dos identificadores SPDX: la
+                               cabecera del archivo dice CC-BY-4.0 y el bloque
+                               de código de dentro lleva su propia cabecera
+                               Apache-2.0.
+
+  Contenido                    CC-BY-4.0. "All non-source code assets —
+  (.md, documentación,         specifically Markdown (`.md`) files,
+   imágenes)                   documentation, and images". Texto íntegro en
+                               https://github.com/google/comprehensive-rust/blob/main/LICENSE-CC-BY
+                               La Sección 3(a)(1)(C) de esa licencia permite
+                               cumplir la indicación de licencia con un enlace,
+                               así que ese enlace es lo que se reproduce aquí en
+                               vez del texto completo.
+
+  third_party/cxx              MIT o Apache-2.0, a elección de quien lo use.
+                               Titular: NO es Google (es material de dtolnay).
+                               No se usa aquí.
+
+  third_party/mdbook           Mozilla Public License 2.0 (copyleft débil, por
+                               archivo): book.js e index.hbs, copiados de
+                               mdBook. Afecta a quien replique el sitio
+                               renderizado, no a quien lo cite. No se usa aquí.
+
+Titular del copyright: Google LLC. NO figura en el archivo LICENSE del curso,
+que conserva sin rellenar el marcador del apéndice estándar de Apache
+("Copyright [yyyy] [name of copyright owner]"); aparece en las cabeceras de los
+archivos concretos, y con año variable — 2023 en src/index.md y en
+xtask/src/main.rs, 2022 en src/credits.md. No se muestrearon todos los archivos,
+así que no se afirma que el año sea uniforme.
+
+Verificado también por ausencia: el curso NO tiene archivo NOTICE (HTTP 404
+sobre esa ruta), así que la condición 4(d) de la Apache-2.0 —reproducir los
+avisos de un NOTICE— no se activa. Una copia completa de la Apache-2.0 ya vive
+en LICENSE-APACHE, en la raíz de este repositorio.
+
+Tres avisos que no se ven leyendo el sitio publicado, anotados aquí para que
+nadie los descubra tarde:
+
+  1. El reparto de licencias es RECIENTE: el relicenciamiento del contenido a
+     CC BY 4.0 son commits del 2026-02-17 ("Relicense documentation and content
+     to CC BY 4.0"). Antes de esa fecha todo el curso, documentación incluida,
+     era solo Apache-2.0. Cualquier copia o cita anterior se rige por Apache-2.0.
+
+  2. El curso se contradice a sí mismo. Su página de créditos (src/credits.md)
+     sigue afirmando que TODO el material es Apache 2.0, sin mencionar CC BY —
+     y esa es la única declaración de licencia que ve quien lee el sitio
+     publicado, tanto en inglés como en español. Ese mismo archivo lleva
+     CC-BY-4.0 en su propia cabecera SPDX.
+
+  3. La API de GitHub detecta el repositorio como una sola licencia,
+     "spdx_id": "Apache-2.0", y no refleja la mezcla. Una herramienta automática
+     de cumplimiento que lea solo ese metadato se equivocará.
+
+Un error frecuente que conviene no cometer al atribuir: la CC BY 4.0 NO exige el
+título de la obra. El esquema TASL (Title, Author, Source, License) es una
+recomendación de buenas prácticas de Creative Commons, no el texto de la
+licencia; el título dejó de ser obligatorio precisamente en la versión 4.0 ("The
+title is not required for proper attribution in the 4.0 licenses. It is required
+in all earlier versions.", wiki.creativecommons.org/wiki/License_Versions). Lo
+que la 4.0 exige en su Sección 3(a)(1)(A) son cinco elementos, y solo "if it is
+supplied by the Licensor": identificación del creador, aviso de copyright, aviso
+que remita a la licencia, aviso que remita a la exención de garantías, y un URI
+o hiperenlace al material. Más, en 3(a)(1)(B) y (C), indicar si se modificó el
+material y bajo qué licencia está.
+
+Nada de lo anterior es asesoramiento legal: es la lectura literal de los
+archivos descargados el 2026-08-09 de la rama main, que puede cambiar.

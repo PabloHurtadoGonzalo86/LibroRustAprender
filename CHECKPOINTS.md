@@ -19,9 +19,19 @@ siguiente.
 
 - [ ] Existe `docs-site/src/content/docs/capitulos/chNN-<slug>.md` con la
       teoría del capítulo, en español, sin relleno.
-- [ ] La nota está verificada contra la fuente oficial
+- [ ] La nota está verificada contra la fuente primaria
       (`doc.rust-lang.org/book` / el repositorio `rust-lang/book`) — no se ha
       dado por buena ninguna afirmación que no se pueda confirmar ahí.
+- [ ] Se ha consultado la **fuente complementaria** para este capítulo —
+      [Comprehensive Rust](https://google.github.io/comprehensive-rust/), ver
+      `CLAUDE.md`, sección "Las dos fuentes" — y la nota recoge lo que aporte,
+      **o dice por escrito que para este capítulo no aporta nada**. Las dos
+      respuestas valen; dejar la casilla en blanco, no. El
+      [mapa capítulo↔segmento](./docs-site/src/content/docs/comprehensive-rust/mapa.md)
+      ya tiene el veredicto de partida para los 21 capítulos y los apéndices.
+- [ ] Si las dos fuentes discrepan en algún hecho técnico, la nota lo dice y
+      resuelve según el orden de precedencia de `CLAUDE.md`, en vez de elegir
+      una en silencio.
 - [ ] El capítulo aparece reflejado en la tabla de progreso de `README.md`.
 
 ## C2 — La spec del ejercicio es un contrato Gherkin aprobado por Pablo

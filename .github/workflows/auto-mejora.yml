@@ -77,8 +77,37 @@ jobs:
 
             No inventes nada: cualquier afirmación de teoría de Rust debe
             poder verificarse contra `doc.rust-lang.org/book`, el repo
-            `rust-lang/book`, o `docs.rs`. Si no puedes confirmarlo, dilo
-            explícitamente en vez de darlo por bueno.
+            `rust-lang/book`, `docs.rs`, o la segunda fuente del repositorio,
+            `google.github.io/comprehensive-rust`. Si no puedes confirmarlo,
+            dilo explícitamente en vez de darlo por bueno.
+
+            ## Las dos fuentes (desde el 2026-08-09)
+
+            Este repositorio tiene dos fuentes de teoría, y hay un orden de
+            precedencia que NO puedes saltarte — está en `CLAUDE.md`, sección
+            "Las dos fuentes": (1) documentación normativa de Rust, (2) el
+            libro oficial, que sigue fijando el temario y la numeración, (3)
+            Comprehensive Rust, que es material didáctico de una empresa. Si
+            las dos últimas discrepan sobre un hecho técnico, dilo en la nota
+            en vez de elegir una en silencio.
+
+            Tres reglas duras sobre Comprehensive Rust:
+
+            - NO copies su código. Sus ejemplos son Apache-2.0 y su prosa
+              CC BY 4.0. Cita literal corta, entrecomillada, en inglés y con
+              enlace; bloques de código, nunca. La atribución vive en
+              `LICENSE-THIRD-PARTY` y ya está escrita: no la rehagas.
+            - NO uses sus ejercicios como ejercicio de un capítulo. Publican la
+              solución a un clic, así que copiarlos vacía de sentido todo el
+              método. Se leen como "qué tipo de problema plantea este tema".
+            - NO enlaces nunca una URL con `/es/` de ese curso. Su traducción
+              al español es, por diseño, una instantánea del 2024-07-19: le
+              faltan 224 de las 562 páginas actuales. Enlaza siempre la versión
+              en inglés.
+
+            Si tocas la sección `docs-site/src/content/docs/comprehensive-rust/`,
+            respeta lo que ya está verificado ahí y no lo reescribas por
+            reescribir.
 
             Tienes dos tareas, en este orden. Ejecuta solo las que de verdad
             tengan trabajo sustantivo que proponer hoy.
@@ -128,11 +157,19 @@ jobs:
             Revisa una porción del resto de
             `docs-site/src/content/docs/capitulos/` (prioriza la que lleve
             más tiempo sin revisarse, para no repetir siempre el mismo
-            capítulo) contra su fuente oficial. Si encuentras una
+            capítulo) contra sus fuentes. Si encuentras una
             imprecisión real, una afirmación sin verificar, o una ampliación
             que de verdad aporte, corrígela o añádela. No reescribas por
             reescribir: si un capítulo ya está bien, no lo toques solo para
             generar cambios.
+
+            Al revisar un capítulo, comprueba también su casilla nueva de C1:
+            si la nota no dice nada sobre la fuente complementaria, consulta el
+            mapa de
+            `docs-site/src/content/docs/comprehensive-rust/mapa.md` y añade lo
+            que aporte — o escribe explícitamente que para ese capítulo no
+            aporta nada, que es una respuesta igual de válida y a veces la
+            correcta.
 
             ## Siempre
 
