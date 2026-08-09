@@ -60,6 +60,16 @@ export default defineConfig({
           label: 'Capítulos del libro',
           items: [{ autogenerate: { directory: 'capitulos' } }],
         },
+        // Segunda fuente del repositorio desde el 2026-08-09: el curso
+        // Comprehensive Rust del equipo de Android de Google. No sustituye al
+        // libro oficial —que sigue fijando el temario y la numeración— sino que
+        // documenta qué explica el curso donde el libro se queda corto. El
+        // orden de precedencia entre ambas fuentes está en CLAUDE.md y, para
+        // quien lea el sitio, en la portada de esta misma sección.
+        {
+          label: 'Comprehensive Rust (Google)',
+          items: [{ autogenerate: { directory: 'comprehensive-rust' } }],
+        },
         {
           label: 'El método',
           items: [{ autogenerate: { directory: 'metodo' } }],

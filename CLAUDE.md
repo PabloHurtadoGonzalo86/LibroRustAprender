@@ -249,6 +249,61 @@ contenido.
 refleja siempre cuál es el capítulo activo; si no hay nada en curso, queda
 dicho explícitamente en vez de dejarlo ambiguo.
 
+## Las dos fuentes, y en qué orden mandan
+
+Desde el **2026-08-09** este repositorio trabaja con dos fuentes de teoría, no
+con una. La decisión la tomó Pablo y el motivo consta: el libro oficial, siendo
+correcto, le resulta **poco explicativo** en varios de sus capítulos centrales.
+
+- **Fuente primaria del temario:** *[The Rust Programming
+  Language](https://doc.rust-lang.org/book/)*. Sigue fijando qué capítulos hay,
+  en qué orden, con qué numeración y con qué ejercicio. Eso **no cambia**.
+- **Fuente complementaria:** *[Comprehensive
+  Rust](https://google.github.io/comprehensive-rust/)*, el curso del equipo de
+  Android de Google. Entra a explicar el porqué donde el libro solo enuncia el
+  qué. Está documentada, mapeada capítulo a capítulo y con sus licencias
+  desmenuzadas en `docs-site/src/content/docs/comprehensive-rust/`.
+
+**Orden de precedencia cuando las dos digan cosas distintas sobre un hecho
+técnico** — es una regla, no una preferencia:
+
+1. Documentación normativa de Rust: `doc.rust-lang.org` (biblioteca estándar,
+   Referencia, Cargo Book) y `docs.rs` para cualquier crate.
+2. El libro oficial.
+3. Comprehensive Rust, que es material didáctico de una empresa, no
+   documentación normativa.
+4. **Y por encima de los tres, lo que de verdad compila en esta máquina.**
+
+Excepción que conviene tener presente: el curso recoge cambios del lenguaje
+posteriores al texto del libro (el caso verificado es `unsafe extern`, de Rust
+1.82). En un choque así no gana ninguna por jerarquía — gana la que se pueda
+confirmar contra la documentación normativa y contra el compilador instalado.
+
+### Tres reglas duras sobre la fuente nueva
+
+1. **Sus ejercicios no son los ejercicios de aquí.** Cada segmento del curso
+   termina en `Exercise:` seguido de `Solution`, con la solución publicada a un
+   clic. Eso es incompatible con la sección "El rol de Claude aquí": el
+   ejercicio de un capítulo lo define un contrato Gherkin aprobado por Pablo y
+   lo implementa Pablo. Los ejercicios del curso se leen como *qué tipo de
+   problema plantea este tema*, nunca como el ejercicio del capítulo, y **su
+   código de solución no se copia jamás a `chapters/`** — ni entero, ni a
+   trozos, ni "adaptado".
+2. **No se reproduce su código.** Sus ejemplos de código son Apache-2.0 y su
+   prosa CC BY 4.0. Las citas literales van entrecomilladas, cortas, en su
+   inglés original y con enlace; los bloques de código no se copian. La
+   atribución completa, con las cuatro licencias en juego separadas, está en
+   [`LICENSE-THIRD-PARTY`](./LICENSE-THIRD-PARTY).
+3. **Se enlaza la versión en inglés, no la traducción.** El sitio `/es/` del
+   curso es, por diseño de su infraestructura de publicación, una instantánea
+   del **19 de julio de 2024**: le faltan 224 de las 562 páginas del curso
+   vigente —incluidas las secciones enteras *Idiomatic Rust* y *Unsafe*—, sirve
+   7 páginas que el curso ya eliminó, y un 6,67 % de sus mensajes se renderiza
+   en inglés. Enlazarlo como fuente canónica induciría a error. Se enlaza en un
+   solo sitio, como apoyo de lectura y con la salvedad delante. La teoría de
+   este repositorio se sigue escribiendo en español, que es lo que la regla pide
+   de verdad.
+
 ## Convención: specs Gherkin por ejercicio
 
 Cada ejercicio de un capítulo trae su propio archivo `.feature`, dentro de
@@ -384,9 +439,15 @@ Salieron del `.feature` del Capítulo 1 y conviene mantenerlas:
 
 Al explicar teoría de Rust o revisar código, si algo no se puede confirmar
 contra documentación oficial (el propio libro, `doc.rust-lang.org`,
-`docs.rs`) o contra lo que de verdad compila en local, dilo explícitamente
-en vez de inventar un comportamiento, una versión de crate, o un mensaje de
-error del compilador que no se ha verificado.
+`docs.rs`, y desde el 2026-08-09 también
+[Comprehensive Rust](https://google.github.io/comprehensive-rust/) con la
+precedencia fijada en "Las dos fuentes") o contra lo que de verdad compila en
+local, dilo explícitamente en vez de inventar un comportamiento, una versión de
+crate, o un mensaje de error del compilador que no se ha verificado.
+
+Añadir una fuente no relaja esto ni un milímetro; si acaso lo aprieta, porque
+ahora hay dos textos que pueden discrepar. Cuando discrepen, dilo en la nota en
+vez de elegir en silencio la que más convenga.
 
 ## Mapa rápido del repositorio
 
@@ -395,13 +456,14 @@ error del compilador que no se ha verificado.
 | `README.md`                                 | Metodología general, progreso del libro, cómo compilar/verificar     | Para orientarte en el repo              |
 | `CHECKPOINTS.md`                             | Checklist canónica de cierre de capítulo (C1–C7)                    | Antes de revisar o cerrar un capítulo   |
 | `docs-site/src/content/docs/capitulos/`      | Teoría de cada capítulo, en español (fuente canónica, sitio Starlight) | Antes de proponer un ejercicio        |
+| `docs-site/src/content/docs/comprehensive-rust/` | La segunda fuente: qué es el curso de Google, sus licencias, el mapa capítulo↔segmento, los cuatro días, las profundizaciones y los huecos del libro | Al escribir teoría de un capítulo, y antes de citar el curso |
 | `chapters/chNN-<slug>/`                      | Crate de Cargo con el/los ejercicio(s) del capítulo (desde Cap. 1)   | Al implementar o revisar código         |
 | `chapters/chNN-<slug>/features/*.feature`    | Specs Gherkin de cada ejercicio                                      | Antes de implementar; durante el review |
 | `progress/current.md`                        | Estado del capítulo en curso                                        | Siempre, al retomar trabajo             |
 | `progress/history.md`                        | Bitácora de capítulos ya cerrados                                    | Si necesitas contexto de capítulos previos |
 | `progress/evolucion.md`                      | Registro append-only de cambios de método/proceso (no de capítulos)  | Al cambiar CLAUDE.md, CHECKPOINTS.md, CI, o workflows |
 | `memoria/`                                   | Patrones de Rust reutilizables, cuando aparece alguno de verdad      | Antes de diseñar algo que ya se resolvió antes |
-| `docs-site/`                                 | Sitio Starlight que publica `capitulos/`, `metodo/`, `memoria/` y `referencia/` — canónico para todo salvo `CHECKPOINTS.md` | Al mantener el sitio publicado |
+| `docs-site/`                                 | Sitio Starlight que publica `capitulos/`, `comprehensive-rust/`, `metodo/`, `memoria/` y `referencia/` — canónico para todo salvo `CHECKPOINTS.md` | Al mantener el sitio publicado |
 | `.github/workflows/ci.yml`                   | CI: fmt + clippy + build + test                                     | Para entender qué exige la CI           |
 | `.github/workflows/claude.yml`               | Disparador del bot `@claude`                                         | Para entender cómo se invoca Claude     |
 | `.github/workflows/auto-mejora.yml`          | Ciclo de auto-mejora diario (teoría/spec del siguiente capítulo, mantenimiento de docs) | Para entender el ciclo de auto-mejora |

@@ -2,6 +2,8 @@
 
 Repositorio de aprendizaje de **[The Rust Programming Language](https://doc.rust-lang.org/book/)** (el libro oficial de Rust), trabajado capítulo a capítulo junto a Claude como tutor senior de Rust, arquitecto de software y revisor de código.
 
+Desde el **9 de agosto de 2026** se estudia además con una **segunda fuente**: **[Comprehensive Rust](https://google.github.io/comprehensive-rust/)**, el curso de Rust del equipo de Android de Google. El libro sigue fijando el temario, la numeración y los ejercicios; el curso entra a explicar el *porqué* donde el libro solo enuncia el *qué*. Cuál manda cuando discrepan está escrito como regla en [`CLAUDE.md`](./CLAUDE.md), sección "Las dos fuentes", y el mapa capítulo a capítulo entre ambas está publicado en el sitio: [Comprehensive Rust (Google)](https://pablohurtadogonzalo86.github.io/LibroRustAprender/comprehensive-rust/).
+
 Cada capítulo se documenta y se resuelve siguiendo el mismo estándar que se pediría en una empresa de desarrollo de primer nivel: sin `.unwrap()` injustificados, con manejo de errores correcto, `clippy` y `rustfmt` limpios, y una tubería de integración continua que no permite fallos ni warnings en `main`.
 
 ## Metodología
@@ -29,6 +31,8 @@ LibroRustAprender/
 ├── docs-site/            # Sitio Astro + Starlight: teoría de cada capítulo, método y referencia
 │   └── src/content/docs/
 │       ├── capitulos/    # Teoría de cada capítulo, en español (ch00-introduccion.md, ch01-..., ...)
+│       ├── comprehensive-rust/  # La segunda fuente: el curso de Google, sus licencias, el mapa
+│       │                        # capítulo↔segmento, los 4 días, las profundizaciones y los huecos del libro
 │       ├── metodo/       # Qué es este método, checkpoints, y los límites de Claude
 │       ├── memoria/      # Presentación del sistema de memoria de patrones
 │       └── referencia/   # Glosario y enlaces oficiales
@@ -50,6 +54,10 @@ El workspace nació con el Capítulo 1 (*Getting Started*): el `Cargo.toml` raí
 **Y ese commit va en una rama `capitulo-N`, nunca directo a `main`.** La regla de arriba, tal cual, estaba incompleta: activar un capítulo nuevo hace aparecer su `Cargo.toml`, y en ese preciso instante la guarda de cobertura C4 deja de avisar y pasa a exigir un test por cada escenario `@sN` del contrato ya aprobado — tests que no pueden existir todavía, porque la implementación acaba de empezar. Seguir la regla literalmente sobre `main` dejó la CI en rojo de verdad el 2026-08-07. La guarda es correcta; lo que estaba mal era dónde vivía el trabajo en curso. Un push a una rama de capítulo no dispara ningún workflow, y la batería completa vuelve a correr al abrir el pull request de cierre. El razonamiento entero está en [`CLAUDE.md`](./CLAUDE.md) y el registro del cambio en [`progress/evolucion.md`](./progress/evolucion.md).
 
 ## Progreso
+
+Hay dos pistas. La primera es la que manda: marca el avance real del repositorio, capítulo a capítulo, con sus checkpoints. La segunda es lectura complementaria y **no cierra ningún checkpoint por sí sola** — se lleva aquí para saber qué se ha aprovechado ya del curso de Google y qué no.
+
+### Pista principal — el libro oficial
 
 Basado en la tabla de contenidos oficial del libro ([`SUMMARY.md`](https://github.com/rust-lang/book/blob/main/src/SUMMARY.md)):
 
@@ -76,6 +84,28 @@ Basado en la tabla de contenidos oficial del libro ([`SUMMARY.md`](https://githu
 - [ ] Ch 20. Advanced Features
 - [ ] Ch 21. Final Project: Building a Multithreaded Web Server
 - [ ] Apéndices (A–G)
+
+### Pista complementaria — Comprehensive Rust (Google)
+
+Estructura real del curso, tomada de su [`SUMMARY.md`](https://raw.githubusercontent.com/google/comprehensive-rust/main/src/SUMMARY.md) el 9 de agosto de 2026 (579 entradas). La columna de prioridad está razonada, uno por uno, en [Lo que el libro no da](https://pablohurtadogonzalo86.github.io/LibroRustAprender/comprehensive-rust/lo-que-el-libro-no-da/):
+
+| | Bloque del curso | Refuerza estos capítulos del libro | Prioridad |
+| --- | --- | --- | --- |
+| [ ] | Día 1 — Tipos, valores y control de flujo | 3, 4, 5 | Alta |
+| [ ] | Día 2 — Patrones, traits, genéricos y `std` | 6, 8, 10, 13 | Alta |
+| [ ] | Día 3 — Ownership, punteros inteligentes, borrowing, lifetimes | 4, 10, 15 | **Máxima** |
+| [ ] | Día 4 — Iteradores, módulos, tests, errores, `unsafe` | 7, 9, 11, 13, 20 | **Máxima** |
+| [ ] | Concurrency — hilos y canales, y `async` por la tarde | 16, 17 | **Máxima** |
+| [ ] | Idiomatic Rust — diseño de API, sistema de tipos, polimorfismo | 5, 10, 14, 18, 20 | **Máxima** |
+| [ ] | Unsafe — precondiciones, *soundness*, `MaybeUninit`, `Pin`, FFI | 20 | Media |
+| [ ] | Chromium — Rust en un monorepo C++, auditoría de dependencias | 14 | Baja (salvo nicho) |
+| [ ] | Android — AOSP, AIDL, interoperabilidad con C, C++ y Java | 20 | Baja (salvo nicho) |
+| [ ] | Bare-metal — `no_std`, microcontroladores, procesadores de aplicación | — | Baja (salvo embebido) |
+
+Dos avisos que evitan perder el tiempo:
+
+- **Los ejercicios del curso publican su solución a un clic**, así que aquí se leen como *qué tipo de problema plantea cada tema*, nunca como el ejercicio del capítulo. El ejercicio del capítulo lo sigue definiendo un contrato Gherkin aprobado por Pablo, y lo sigue implementando él. La regla completa está en [`CLAUDE.md`](./CLAUDE.md).
+- **Para el Capítulo 2 el curso no aporta nada**, y conviene decirlo en vez de forzar la simetría: no tiene ningún tutorial guiado equivalente, y el libro explica mejor `Cargo.lock`, el requisito *caret* de versiones y el *shadowing*.
 
 ## Cómo compilar y verificar
 
@@ -115,6 +145,8 @@ A medida que el temario lo requiera, se incorporan herramientas estándar del ec
 Este proyecto sigue la convención estándar del ecosistema Rust: doble licencia bajo [MIT](./LICENSE-MIT) o [Apache License, Version 2.0](./LICENSE-APACHE), a elección de quien lo use.
 
 Parte del material de metodología —los subagentes de `.claude/`, el guardián de rutas sensibles, y la configuración de `.editorconfig` y `.gitattributes`— deriva de [`TemplateSSDUncleBob`](https://github.com/Cenit-Digital/TemplateSSDUncleBob) de Cenit Digital, publicada bajo licencia MIT. Esa atribución, con el detalle de qué deriva de qué y el texto íntegro de su licencia, está en [`LICENSE-THIRD-PARTY`](./LICENSE-THIRD-PARTY).
+
+Ese mismo archivo atribuye también **[Comprehensive Rust](https://github.com/google/comprehensive-rust)** (Google LLC), la segunda fuente de teoría de este repositorio. Ahí no hay material copiado: la sección del sitio lo enlaza y lo explica con redacción propia, con citas literales cortas en su inglés original. La atribución se hace igualmente, y separa las cuatro licencias que hay en juego — Apache-2.0 para su código, CC BY 4.0 para su contenido, y MIT/Apache-2.0 y MPL-2.0 para el material de terceros que ese curso vendoriza en su propio `third_party/`.
 
 ## Autor
 

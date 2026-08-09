@@ -791,6 +791,58 @@ El último byte es `10`, es decir `0x0A`. Si fuera CRLF habría un `13` delante.
 
 ---
 
+## 6 bis. Fuente complementaria: qué añade Comprehensive Rust aquí
+
+> Añadido el **9 de agosto de 2026**, cuando el repositorio incorporó una
+> [segunda fuente](/LibroRustAprender/comprehensive-rust/), posterior al cierre
+> de este capítulo. No cambia nada de lo de arriba: se añade porque el
+> checkpoint C1 pasa a exigir que cada nota diga qué aporta el curso, o que no
+> aporta nada. Aquí aporta, y bastante. El detalle está en el
+> [Día 1 de la pista del curso](/LibroRustAprender/comprehensive-rust/dia-1/).
+
+Tres huecos concretos de este capítulo, y los tres se notan:
+
+**1. El mapa del herramental.** El capítulo del libro cubre `cargo new`, `build`,
+`run`, `check` y `--release`, y **no menciona `rustup`, ni los canales, ni
+Clippy** — cosas que esta nota ha tenido que explicar por su cuenta, en §1 y en
+§5, precisamente porque el libro no lo hace. El curso las pone en su sitio en una
+sola página, [Rust Ecosystem](https://google.github.io/comprehensive-rust/cargo/rust-ecosystem.html):
+`rustc` compila, `cargo` resuelve dependencias y se las pasa a `rustc`, `rustup`
+instala y alterna toolchains, y Clippy es un subcomando enchufado a Cargo. Con
+los tres canales y su cadencia de seis semanas en la misma página, en vez de
+relegados al Apéndice G.
+
+**2. Las ediciones, explicadas donde se usan.** El libro escribe
+`edition = "2024"` en el `Cargo.toml` y remite al Apéndice E. El curso te dice en
+esa misma página que existen 2015, 2018, 2021 y 2024, que *«The editions are
+allowed to make backwards incompatible changes to the language»*, y que se
+adoptan opcionalmente desde `Cargo.toml`. Esa frase es la que hace entender **por
+qué existen** las ediciones, en vez de aceptarlas como una línea más del
+manifiesto.
+
+**3. Por qué `println!` es macro y no función.** El libro dice que las macros son
+código que genera código y difiere la explicación al Capítulo 20. El curso da la
+razón operativa en
+[Macros](https://google.github.io/comprehensive-rust/control-flow-basics/macros.html):
+hace falta manejar un número arbitrario de argumentos según la cadena de formato,
+y una función normal de Rust no puede — porque el lenguaje **no tiene sobrecarga,
+ni argumentos por defecto, ni número variable de parámetros**. Dicho así, el `!`
+deja de ser un adorno sintáctico y pasa a señalar exactamente dónde está el
+límite del sistema de funciones. Y completa el repertorio mínimo con su
+semántica: `format!` devuelve un `String` en vez de imprimir, `dbg!` registra el
+valor **y lo devuelve**, `todo!` entra en pánico si llega a ejecutarse, y
+`eprintln!` escribe a `stderr` en vez de a `stdout`.
+
+Ese último detalle conecta directo con el ejercicio de este capítulo: `@s2` exige
+que la salida termine en un solo LF y que vaya a la salida estándar. Saber que
+existe `eprintln!` y que escribe a otro sitio es justo lo que evita confundir los
+dos flujos al escribir el test.
+
+**Una herramienta más, menor pero real:** el
+[Playground](https://google.github.io/comprehensive-rust/hello-world/playground.html),
+que el libro no menciona en su introducción. Es el sitio estándar donde se pegan
+reproducciones mínimas al abrir un *issue* o discutir un PR.
+
 ## 7. Antes de dar el capítulo por cerrado
 
 Además de los checkpoints formales de [`CHECKPOINTS.md`](https://github.com/PabloHurtadoGonzalo86/LibroRustAprender/blob/main/CHECKPOINTS.md), estas preguntas son la comprobación real de que el capítulo caló:

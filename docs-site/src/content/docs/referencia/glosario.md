@@ -35,3 +35,9 @@ Términos de Rust que ya han aparecido en las páginas de teoría de este reposi
 - **`Cargo.lock`** — el archivo que Cargo genera con las versiones exactas de las dependencias resueltas. Se comitea, para que la CI compile lo mismo que la máquina local. En un workspace hay exactamente uno, en la raíz.
 - **Perfil (profile)** — el conjunto de ajustes de compilación que Cargo aplica. `dev` (por defecto) prioriza compilar rápido y deja comprobaciones activas; `release` (`--release`) optimiza. La salida va a `target/debug/` y `target/release/` respectivamente.
 - **Doc-test** — un ejemplo de código dentro de un comentario de documentación (`///`) que `cargo test` compila y ejecuta como test. Solo existen en crates de librería, y `cargo test --all-targets` **no** los ejecuta.
+
+## Un glosario de referencia, en inglés
+
+El libro oficial no trae glosario. [Comprehensive Rust](/LibroRustAprender/comprehensive-rust/) sí: su [Glossary](https://google.github.io/comprehensive-rust/glossary.html) define en una o dos líneas buena parte del vocabulario del lenguaje, en inglés.
+
+Sirve para fijar términos antes de que un capítulo los explique a fondo, que es justo lo que esta página evita hacer a propósito. La política de aquí no cambia por eso: un término entra en este glosario, en español y con su definición completa, **cuando el capítulo correspondiente ya lo ha explicado** — no antes. Una definición comprimida y prematura de un concepto matizado sigue siendo exactamente lo que este repositorio se propone no hacer.

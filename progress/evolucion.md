@@ -13,6 +13,88 @@ añade como entrada nueva.
 
 ## Entradas
 
+- **2026-08-09** — **El repositorio pasa a tener dos fuentes de teoría: se
+  incorpora [Comprehensive Rust](https://github.com/google/comprehensive-rust)
+  (Google) junto al libro oficial.** Lo pidió Pablo, y el motivo consta porque
+  justifica el alcance: el libro, siendo correcto, le resulta *poco explicativo*
+  en varios capítulos centrales. **El libro no pierde nada**: sigue fijando el
+  temario, la numeración y los ejercicios. El curso entra a explicar el porqué
+  donde el libro enuncia el qué. **Se fija un orden de precedencia como regla, no
+  como preferencia** (`CLAUDE.md`, sección nueva "Las dos fuentes"):
+  (1) documentación normativa de Rust, (2) el libro, (3) el curso —que es
+  material didáctico de una empresa, no documentación normativa—, y por encima de
+  los tres, lo que de verdad compila en la máquina. **Cambio en el método:** el
+  checkpoint **C1 gana tres casillas** — consultar la fuente complementaria y
+  recoger lo que aporte **o decir por escrito que no aporta nada**, y resolver
+  explícitamente las discrepancias entre fuentes en vez de elegir una en
+  silencio. Que «no aporta nada» sea una respuesta válida no es una escapatoria:
+  es literalmente el caso del Capítulo 2, cuya nota ahora lo dice y lo argumenta
+  con cuatro cosas que el libro enseña y el curso no. **Investigación previa:**
+  12 agentes, 877k tokens y 411 llamadas de herramienta, con una fase adversarial
+  cuyo único trabajo era refutar a la anterior. Produjo tres correcciones que
+  cambian el resultado, y las tres importan:
+  **(1)** *La traducción al español no se puede usar como fuente canónica*, en
+  contra de lo que Pablo había elegido de partida. No es una versión retrasada
+  por descuido: la infraestructura de publicación del curso retrocede el fuente a
+  la fecha del `POT-Creation-Date` del catálogo antes de compilar cada idioma, y
+  el del español es `2024-07-19`. Medido descargando las páginas una a una: cubre
+  **338 de 562** páginas del curso vigente, le faltan las secciones enteras
+  *Idiomatic Rust* y *Unsafe*, sirve **7 páginas que el curso ya eliminó**, y el
+  6,67 % de sus mensajes se renderiza en inglés (116 sin traducir + 125 marcados
+  `fuzzy`, que **no se publican**). Agravante: el español **no** figura en la
+  lista de "traducciones incompletas" del sitio, así que se presenta como
+  completa. Decisión: los enlaces a segmentos van al sitio **en inglés**; el
+  español se enlaza en **un solo sitio**, como apoyo de lectura y con la salvedad
+  delante. La teoría de aquí se sigue escribiendo en español, que es lo que la
+  regla pedía de verdad.
+  **(2)** *Las licencias son cuatro, no una, y el propio curso se contradice.*
+  Su `README` reparte Apache-2.0 para el código —incluidos **los ejemplos
+  incrustados dentro de los `.md`**, de modo que un mismo archivo lleva dos
+  identificadores SPDX— y CC BY 4.0 para el contenido. Pero su página de
+  créditos, `src/credits.md`, sigue afirmando que **todo** es Apache 2.0, y esa
+  es la única declaración de licencia que ve quien lee el sitio publicado, en
+  inglés y en español. Además su `third_party/` trae material de dtolnay
+  (MIT/Apache-2.0) y de mdBook (**MPL-2.0**, copyleft débil), y la API de GitHub
+  reporta el repositorio como una sola licencia, `Apache-2.0`. El
+  relicenciamiento a CC BY es reciente: commits del **2026-02-17**; antes todo era
+  Apache-2.0. Todo eso queda en `LICENSE-THIRD-PARTY`, con las cuatro licencias
+  separadas.
+  **(3)** *Un error de atribución que estuvo a punto de colarse:* CC BY 4.0 **no
+  exige el título**. El esquema TASL (título, autor, fuente, licencia) es una
+  recomendación de buenas prácticas de Creative Commons, no el texto de la
+  licencia — el título dejó de ser obligatorio precisamente en la 4.0. Lo que
+  exige la 4.0 son cinco elementos *«if it is supplied by the Licensor»*, más
+  indicar modificaciones y la licencia. Y, más de fondo: enlazar y resumir con
+  palabras propias **no es "Share"** en el sentido de esa licencia, así que no
+  dispara obligación ninguna; la atribución se hace igualmente, por el mismo
+  criterio que ya se aplicó a Cenit Digital y a Apollo Graph.
+  **Frontera nueva, que es la de siempre aplicada a una tentación más cercana:**
+  cada segmento del curso termina en un ejercicio **con la solución publicada a
+  un clic**. Eso es incompatible con "El rol de Claude aquí", así que sus
+  ejercicios se leen como *qué tipo de problema plantea este tema* y **nunca**
+  como el ejercicio de un capítulo; su código de solución no se copia a
+  `chapters/` ni entero, ni a trozos, ni "adaptado". La regla queda escrita en
+  `CLAUDE.md`, en el prompt de `auto-mejora.yml` y en tres páginas del sitio.
+  **Lo que se añadió:** una sección nueva de ocho páginas en
+  `docs-site/src/content/docs/comprehensive-rust/` (la fuente y sus licencias, el
+  mapa capítulo↔segmento para los 21 capítulos y los apéndices, los cuatro días
+  de fundamentos, las profundizaciones, y *Lo que el libro no da* con 25 huecos
+  ordenados por prioridad profesional), un grupo nuevo en el sidebar de
+  `astro.config.mjs`, una segunda tabla de progreso en `README.md`, y la sección
+  de fuente complementaria en las notas de los Capítulos 0, 1 y 2. Las seis
+  páginas nuevas las escribieron seis agentes en paralelo y las revisó un séptimo
+  de forma independiente: **0 bloques de código del curso copiados**, 0 enlaces
+  `/es/`, 41 enlaces internos comprobados contra lista blanca, y 28 de las 203
+  URLs del curso descargadas como muestra sin un solo 404. **También se redactó**,
+  a petición de Pablo, `progress/specs/ch02-guessing-game-revision-contrato.md`:
+  una propuesta —**no aplicada**— para hacer exigible el rango `1..=100` mediante
+  dos escenarios que lo fijan *desde fuera* (un intento de `0` siempre es "Too
+  small!" y uno de `101` siempre es "Too big!", sea cual sea el secreto), lo que
+  esquiva el problema de que el rango no es observable sin revelar el secreto. El
+  `.feature` sigue `APPROVED` y **no se ha tocado**; la recomendación es no
+  aplicarlo ahora, a mitad de C3. PR abierta contra `main`; sin auto-merge, como
+  siempre.
+
 - **2026-08-07** — **El trabajo de cada capítulo pasa a hacerse en una rama
   `capitulo-N`, y los jobs de la CI pasan a ser checks obligatorios.** Lo
   desencadenó un fallo real, no una revisión teórica: el commit `d0c3f28`

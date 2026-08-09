@@ -108,6 +108,35 @@ bash .github/scripts/verificar-cobertura-c4.sh   # el que falló; no lo saltes
   mezclan: a partir de aquí, la fuente de verdad es la documentación actual
   de `rand`.
 
+## Cambio de método del 2026-08-09: hay una segunda fuente
+
+No altera el estado del Capítulo 2 ni su contrato. Se anota aquí porque afecta a
+cómo se escribirá la teoría del Capítulo 3 en adelante.
+
+El repositorio incorpora **[Comprehensive Rust](https://google.github.io/comprehensive-rust/)**
+(el curso de Google) como fuente complementaria. El libro sigue fijando el
+temario y la numeración. El checkpoint **C1 gana tres casillas**: consultar el
+curso y recoger lo que aporte **o decir por escrito que no aporta nada**, y
+resolver explícitamente las discrepancias entre fuentes. El detalle está en
+`CLAUDE.md`, sección "Las dos fuentes", y en `progress/evolucion.md`.
+
+**Para el Capítulo 2, la respuesta ya está dada y es "no aporta nada".** El curso
+no tiene ningún tutorial guiado equivalente, y el libro explica mejor el requisito
+*caret* de las versiones, el papel de `Cargo.lock`, el ciclo de lectura de la
+entrada estándar y el *shadowing*. La nota del capítulo lo dice y lo argumenta, en
+una sección **aditiva** que no toca nada del material sobre el que Pablo está
+implementando. O sea: **nada de lo que hay que hacer en C3 cambia.**
+
+Tres reglas que sí aplican desde ya, si en algún momento se abre el curso:
+
+1. Sus ejercicios traen la solución publicada a un clic. Se leen como *qué tipo
+   de problema plantea el tema*, nunca como el ejercicio del capítulo, y su
+   código no se copia a `chapters/`.
+2. No se reproduce su código (Apache-2.0). Citas literales cortas, en inglés y
+   con enlace.
+3. Se enlaza la versión en inglés. Su `/es/` es una instantánea del 2024-07-19 a
+   la que le faltan 224 de las 562 páginas del curso actual.
+
 ## Cabo suelto detectado en el contrato (no bloqueante)
 
 El rango `1..=100` aparece **solo en la descripción del `Feature`**, que la
@@ -121,3 +150,12 @@ Queda anotado aquí para que Pablo decida: o se deja así (el rango vive en la
 teoría y en el libro, no en el contrato), o se abre una revisión explícita del
 contrato para añadir un escenario que lo fije. Cualquiera de las dos es
 defendible; darlo por hecho sin decidirlo, no.
+
+**Desde el 2026-08-09 la decisión está preparada, no tomada.**
+`progress/specs/ch02-guessing-game-revision-contrato.md` compara las tres
+opciones con su coste y propone dos escenarios que fijarían el rango **sin
+revelar el secreto ni depender del azar**: un intento de `0` siempre es
+"Too small!" y uno de `101` siempre es "Too big!", sea cual sea el secreto, si de
+verdad está en `1..=100`. Recomendación del documento: hacerlo, **pero no ahora**
+— cambiar el criterio de aceptación a mitad de C3 es justo lo que la puerta C2
+existe para evitar. El `.feature` sigue `APPROVED` y sin tocar. Decide Pablo.

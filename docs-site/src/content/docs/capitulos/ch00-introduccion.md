@@ -56,6 +56,37 @@ Esto ya estaba definido en las instrucciones del proyecto, lo dejo explícito aq
 
 Un apunte del libro que vale la pena interiorizar desde ya: gran parte de aprender Rust es aprender a **leer los mensajes de error del compilador**, porque te guían hacia el código correcto. El libro va a enseñarte deliberadamente ejemplos que no compilan, junto con el error exacto que verías, y usa un personaje — Ferris, la mascota cangrejo de Rust — para marcar en el texto original (en inglés) cuándo un fragmento de código no compila, cuándo hace panic, o cuándo simplemente no hace lo que parece que debería hacer. Cuando lleguemos a fragmentos así en los ejercicios, no es que algo vaya mal: es la forma en que el libro (y el compilador) enseñan.
 
+## Fuente complementaria: qué añade Comprehensive Rust aquí
+
+> Añadido el **9 de agosto de 2026**, cuando el repositorio incorporó una
+> [segunda fuente](/LibroRustAprender/comprehensive-rust/). El libro sigue
+> fijando el temario; el curso entra donde el libro enuncia sin explicar. El
+> veredicto para todos los capítulos está en el
+> [mapa entre las dos fuentes](/LibroRustAprender/comprehensive-rust/mapa/).
+
+Para este capítulo **sí aporta**, y de la forma más útil posible: donde el libro
+plantea la tensión ergonomía/control en el plano general, el curso da un
+**inventario enumerado y técnico** de qué compra exactamente Rust.
+
+En [Benefits of Rust](https://google.github.io/comprehensive-rust/hello-world/benefits.html)
+lista las clases de bug que desaparecen en tiempo de compilación —variables sin
+inicializar, doble liberación, uso después de liberar, punteros nulos, mutex que
+se olvidan sin soltar, *data races* entre hilos e invalidación de iteradores— y,
+en una segunda lista aparte, el comportamiento indefinido que desaparece en
+tiempo de ejecución: índices de array comprobados y desbordamiento entero
+definido, que hace *panic* o envuelve, pero nunca queda indefinido.
+
+Esa segunda lista importa más de lo que parece, porque marca la frontera de la
+promesa: Rust no dice «no tendrás bugs», dice «estas categorías concretas no
+compilan, y estas otras no producen comportamiento indefinido». Es una afirmación
+mucho más precisa que la de arriba, y es la que conviene poder repetir.
+
+En [What is Rust?](https://google.github.io/comprehensive-rust/hello-world/what-is-rust.html)
+fija además las coordenadas que sirven para decidir si el lenguaje encaja en un
+proyecto: 1.0 en 2015, *backend* LLVM, un papel comparable al de C++, sin
+*runtime* ni recolector de basura, y compilando a x86, ARM y WebAssembly sobre
+Linux, macOS y Windows.
+
 ## Antes de pasar al Capítulo 1
 
 Sin código todavía, pero merece la pena que puedas responder esto con tus propias palabras — es la brújula del resto del repositorio:

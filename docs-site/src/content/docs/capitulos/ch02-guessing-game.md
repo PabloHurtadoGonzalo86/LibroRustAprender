@@ -218,6 +218,48 @@ dónde separar lógica comprobable de I/O, son decisiones de diseño de Pablo qu
 el review evaluará después de C2. Publicar el secreto para facilitar una prueba
 rompería el propio juego.
 
+## 8. Fuente complementaria: aquí el libro gana
+
+> Añadido el **9 de agosto de 2026**, cuando el repositorio incorporó una
+> [segunda fuente](/LibroRustAprender/comprehensive-rust/). Este apartado es
+> **aditivo**: no corrige ni reescribe nada de lo de arriba, que sigue siendo el
+> material sobre el que Pablo está implementando. Existe porque el checkpoint C1
+> pasa a exigir que cada nota responda qué aporta el curso — y **«no aporta
+> nada» es una respuesta válida**. Para este capítulo, es la respuesta correcta.
+
+Comprehensive Rust **no tiene equivalente de este capítulo**. En su índice no
+existe ningún tutorial guiado del tipo «construye un programa completo desde
+cero»: lo que hay son piezas sueltas del mismo material —`match`, `loop`,
+`Result`— repartidas por cuatro días distintos. El propio curso aplaza el trabajo
+con dependencias hasta su último día.
+
+Y hay cuatro cosas que el libro enseña en este capítulo y que **no se encontraron
+en ninguna página del curso**:
+
+| Lo que enseña el libro aquí | Por qué importa para el ejercicio |
+| --- | --- |
+| Que `0.8.5` en `Cargo.toml` es en realidad `^0.8.5` | Es la razón de que Cargo actualice a `0.8.6` pero no a `0.9.0` — y lo que hay que entender antes de fijar la línea de `rand`. |
+| El papel de `Cargo.lock` en construcciones reproducibles | Cargo usa las versiones fijadas hasta que le digas otra cosa; es lo que hace que la CI compile lo mismo que la máquina de Pablo. |
+| El ciclo de lectura de la entrada estándar | El eje entero del ejercicio: leer, recortar, convertir, comparar. |
+| El *shadowing* para reconvertir un `String` en un entero conservando el nombre | La técnica que el §3 de esta nota ya explica, y que el curso no presenta en este contexto. |
+
+:::tip[Conclusión operativa, sin rodeos]
+**Para el Capítulo 2, la fuente es el libro.** No hay que abrir el curso, ni
+buscar en él refuerzo que no está. Cambiar de fuente aquí solo cuesta tiempo.
+
+El curso empieza a compensar —y mucho— a partir del Capítulo 3, y sobre todo en
+el 4, el 9, el 10, el 16 y el 17. El veredicto capítulo a capítulo está en el
+[mapa entre las dos fuentes](/LibroRustAprender/comprehensive-rust/mapa/).
+:::
+
+Un único apunte del curso que sí es aplicable ya, y que no cambia nada del
+contrato: su sección de manejo de errores enseña `thiserror` y `anyhow`, que el
+libro **no menciona en ningún capítulo**. No hacen falta para este ejercicio —una
+dependencia más sería alcance que el contrato no pide— pero sí explican qué se usa
+de verdad en producción para lo que aquí se resuelve a mano. Queda anotado para
+el Capítulo 9, que es donde toca:
+[lo que el libro no da](/LibroRustAprender/comprehensive-rust/lo-que-el-libro-no-da/).
+
 ## Plan de implementación después de C2
 
 C2 ya está cerrado, así que el punto de partida es el contrato aprobado tal
