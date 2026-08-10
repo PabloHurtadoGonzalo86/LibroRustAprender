@@ -13,6 +13,72 @@ añade como entrada nueva.
 
 ## Entradas
 
+- **2026-08-09** — **Un service worker huérfano de otro sitio del mismo dominio
+  llevaba meses sirviendo este sitio desde su caché.** El síntoma que lo destapó
+  era doméstico: había que pulsar Ctrl+F5 *cada vez* para ver un cambio
+  publicado. La hipótesis obvia era la caché HTTP —GitHub Pages sirve todo con
+  `Cache-Control: max-age=600`, medido— y **era falsa**: Astro pone hash en el
+  nombre de cada asset, así que un HTML nuevo apunta a archivos que el navegador
+  no tiene y está obligado a pedirlos. La causa real solo se vio inspeccionando
+  el navegador de Pablo con la extensión de Chrome: un service worker **activo y
+  controlando** estas páginas, con script `https://pablohurtadogonzalo86.github.io/sw.min.js`
+  y ámbito **`/`** —la raíz del dominio—, sirviendo desde una caché
+  `chirpy-1762188518` con 135 URLs, 26 de ellas de `/LibroRustAprender/`. No es
+  de este sitio: es del blog personal de Pablo, hecho con `jekyll-theme-chirpy`,
+  que registra su worker en la raíz. **El ámbito de un service worker es un
+  prefijo de ruta, no un sitio**, así que se tragaba un proyecto sin relación
+  alguna con él. Y lo que lo volvía eterno: `sw.min.js` ya devolvía **404** desde
+  hacía meses, pero borrar el archivo **no desinstala** un worker registrado —la
+  especificación solo borra el registro si no había worker previo, así que con
+  uno activo la actualización simplemente fracasa y el registro sobrevive.
+  Arreglado desregistrándolo y vaciando su caché, con medición antes y después:
+  el documento pasó de **0 bytes transferidos** (todo de caché) a 25.357 desde la
+  red, y de 18 de 19 subrecursos servidos de caché a **0 de 19**, con recarga
+  normal. **Lecciones que quedan documentadas** en la página nueva
+  `docs-site/.../referencia/cache-y-service-workers.md`: (1) el `max-age=600` de
+  GitHub Pages **no se puede cambiar** —un ingeniero de GitHub lo confirmó en su
+  foro en 2023 y 2024, y la única forma soportada de fijar cabeceras está
+  documentada solo para Enterprise Server—; (2) **Ctrl+F5 ni siquiera vence al
+  CDN**: medido, una petición normal, una con `no-cache` y una con `no-store`
+  devolvieron las tres la misma copia de Fastly con el mismo `Age` y `X-Cache:
+  HIT`, porque el RFC 9111 define el `no-cache` de petición como una *preferencia*
+  del cliente; (3) F5 normal **sí basta**, porque el origen responde 304 y la
+  recarga normal revalida el recurso principal, que es el único que importa con
+  assets con hash; (4) el bfcache es otra cosa y ni F5 ni desactivar la caché lo
+  evitan; (5) el flujo correcto es `npm run dev`, no mirar el sitio publicado.
+  **Prevención, investigada leyendo el código de Chirpy v7.4.1 y refutada antes
+  de darla por buena:** la premisa inicial era errónea — `pwa.cache.deny_paths`
+  **no impide interceptar**, solo impide cachear (`event.respondWith()` es
+  incondicional y `caches.match()` va antes de que `verifyUrl()` se evalúe). El
+  plan corregido son cuatro pasos con su orden justificado, el valor exacto
+  (`"/LibroRustAprender"`, con barra inicial, **sin** barra final porque la ruta
+  sin barra responde 301, y respetando mayúsculas porque es un `startsWith()`), y
+  la verificación por `curl` sin la cual el primer paso es inerte. Se descartó
+  explícitamente añadir un service worker propio a este sitio para aislarlo:
+  funcionaría —ganaría por prefijo más largo— pero reintroduce justo la clase de
+  problema que causó todo esto. **De regalo, dos hallazgos**: el blog de Pablo
+  está mal desplegado (Pages en «Deploy from a branch» con `.nojekyll`, sirviendo
+  el código fuente en crudo y publicando su `_config.yml` entero, mientras el
+  workflow de Chirpy se ejecuta con éxito sin que nadie use su salida), y el pie
+  «Última actualización» de este sitio mentía en todas las páginas — ver la
+  entrada siguiente. **El blog es otro repositorio y no se ha tocado**: la receta
+  queda escrita para que la aplique Pablo. PR #3.
+
+- **2026-08-09** — **El pie «Última actualización» mostraba la fecha del último
+  despliegue en todas las páginas, no la de cada archivo.** Medido sobre el sitio
+  publicado: la Introducción, «Los límites de Claude» y el Glosario declaraban
+  las tres exactamente `2026-08-09T13:03:02.000Z` —el instante del merge del
+  PR #1— cuando `limites.md` no se tocaba desde el 2026-08-07. Causa:
+  `actions/checkout` clona con `fetch-depth: 1` por defecto, y Starlight saca esa
+  fecha del historial de git; con un solo commit en el clon, git solo puede
+  atribuir ese commit a todos los archivos. Su documentación avisa del choque:
+  *«this feature relies on your repository's Git history and may not be accurate
+  on some deployment platforms performing shallow clones»*. Arreglado con
+  `fetch-depth: 0` en `docs-deploy.yml`. No es cosmético: como el `max-age=600`
+  de GitHub Pages no se puede cambiar, esa fecha es la única señal fiable dentro
+  de la propia página para distinguir «esto no ha cambiado» de «estoy viendo una
+  copia vieja». PR #2.
+
 - **2026-08-09** — **El repositorio pasa a tener dos fuentes de teoría: se
   incorpora [Comprehensive Rust](https://github.com/google/comprehensive-rust)
   (Google) junto al libro oficial.** Lo pidió Pablo, y el motivo consta porque
