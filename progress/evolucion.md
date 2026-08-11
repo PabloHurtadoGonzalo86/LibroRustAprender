@@ -13,6 +13,32 @@ añade como entrada nueva.
 
 ## Entradas
 
+- **2026-08-11** — **Ciclo de auto-mejora: verificación periódica de las notas de
+  teoría, capítulos 0 y 1.** Tarea 1 no aplicó — el Capítulo 2 sigue en curso
+  (`progress/current.md`), así que no se preparó ningún capítulo nuevo, y su
+  nota de teoría quedó fuera de esta revisión por la misma razón. Verificados
+  los dos capítulos ya publicados que sí podían tocarse: enlaces a
+  `doc.rust-lang.org/book`, al Cargo Book y a las cinco páginas citadas de
+  Comprehensive Rust (todas resuelven, sin 404), cuatro citas literales del
+  libro comparadas palabra a palabra contra la página en vivo, y la lista de
+  categorías de bugs de
+  [`hello-world/benefits.html`](https://google.github.io/comprehensive-rust/hello-world/benefits.html)
+  citada en la nota del Capítulo 0. Todo coincidía — nada estaba roto ni
+  desactualizado. Encontrado un único desajuste menor, no de hecho sino de
+  atribución: en la nota del Capítulo 1, la explicación de por qué `println!`
+  es macro atribuía a la página
+  [Macros](https://google.github.io/comprehensive-rust/control-flow-basics/macros.html)
+  del curso una razón —que Rust no tiene sobrecarga, argumentos por defecto ni
+  número variable de parámetros— que esa página en concreto no dice; solo
+  afirma que las macros aceptan un número variable de argumentos. La
+  afirmación en sí es cierta (la gramática de la
+  [Referencia de Rust](https://doc.rust-lang.org/reference/items/functions.html)
+  fija una lista de parámetros de aridad exacta para toda función normal, y
+  reserva la variádica al bloque `extern`), pero no era la fuente citada.
+  Corregido para separar lo que dice el curso de la razón de fondo, con su
+  propia fuente. Sin cambios de alcance ni de contrato en ningún capítulo. PR
+  abierta contra `main`; sin auto-merge, como siempre.
+
 - **2026-08-09** — **Un service worker huérfano de otro sitio del mismo dominio
   llevaba meses sirviendo este sitio desde su caché.** El síntoma que lo destapó
   era doméstico: había que pulsar Ctrl+F5 *cada vez* para ver un cambio

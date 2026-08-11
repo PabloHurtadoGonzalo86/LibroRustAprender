@@ -825,8 +825,11 @@ código que genera código y difiere la explicación al Capítulo 20. El curso d
 razón operativa en
 [Macros](https://google.github.io/comprehensive-rust/control-flow-basics/macros.html):
 hace falta manejar un número arbitrario de argumentos según la cadena de formato,
-y una función normal de Rust no puede — porque el lenguaje **no tiene sobrecarga,
-ni argumentos por defecto, ni número variable de parámetros**. Dicho así, el `!`
+algo que una función normal de Rust no puede — el lenguaje **no tiene sobrecarga,
+ni argumentos por defecto, ni número variable de parámetros**; esta última parte
+no es una cita del curso, sino la razón de fondo, verificable en la [Referencia
+de Rust](https://doc.rust-lang.org/reference/items/functions.html), que fija
+para cada función una lista de parámetros de aridad exacta. Dicho así, el `!`
 deja de ser un adorno sintáctico y pasa a señalar exactamente dónde está el
 límite del sistema de funciones. Y completa el repertorio mínimo con su
 semántica: `format!` devuelve un `String` en vez de imprimir, `dbg!` registra el
