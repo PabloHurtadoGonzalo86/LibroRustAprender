@@ -13,6 +13,26 @@ añade como entrada nueva.
 
 ## Entradas
 
+- **2026-08-16** — Mantenimiento del ciclo de auto-mejora: corregida una
+  atribución incorrecta en `docs-site/.../capitulos/ch01-getting-started.md`
+  §6bis. El párrafo sobre por qué `println!` es macro y no función le
+  atribuía a la página [Macros](https://google.github.io/comprehensive-rust/control-flow-basics/macros.html)
+  de Comprehensive Rust una razón técnica —que Rust carece de sobrecarga de
+  funciones, argumentos por defecto y número variable de parámetros— que esa
+  página no da; se comprobó fetcheándola de verdad y solo dice que una macro
+  "can take a variable number of arguments" y que el porqué de que sean
+  macros "is not especially critical". El resto de las seis afirmaciones
+  revisadas en esta pasada (la ficha de "What is Rust?", la lista de bugs de
+  "Benefits of Rust", la tabla de perfiles `dev`/`release` de Cargo, la cita
+  de perfiles de `rustup`, y el resumen de `rust-ecosystem.html`) se
+  verificaron correctas contra su fuente citada, así que no se tocaron. La
+  razón en sí seguía siendo cierta como propiedad del lenguaje, así que se
+  conservó, pero reescrita como aportación de la nota, no como cita del
+  curso. `ch00-introduccion.md` y el resto de `ch01-getting-started.md` se
+  revisaron y no necesitaron cambios. `ch02-guessing-game.md` quedó fuera de
+  esta pasada por tener el Capítulo 2 en curso (checkpoint C3). Sin PR
+  todavía al escribir esto — lo abre el propio workflow.
+
 - **2026-08-09** — **Un service worker huérfano de otro sitio del mismo dominio
   llevaba meses sirviendo este sitio desde su caché.** El síntoma que lo destapó
   era doméstico: había que pulsar Ctrl+F5 *cada vez* para ver un cambio

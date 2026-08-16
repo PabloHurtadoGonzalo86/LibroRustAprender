@@ -821,17 +821,23 @@ qué existen** las ediciones, en vez de aceptarlas como una línea más del
 manifiesto.
 
 **3. Por qué `println!` es macro y no función.** El libro dice que las macros son
-código que genera código y difiere la explicación al Capítulo 20. El curso da la
-razón operativa en
-[Macros](https://google.github.io/comprehensive-rust/control-flow-basics/macros.html):
-hace falta manejar un número arbitrario de argumentos según la cadena de formato,
-y una función normal de Rust no puede — porque el lenguaje **no tiene sobrecarga,
-ni argumentos por defecto, ni número variable de parámetros**. Dicho así, el `!`
-deja de ser un adorno sintáctico y pasa a señalar exactamente dónde está el
-límite del sistema de funciones. Y completa el repertorio mínimo con su
-semántica: `format!` devuelve un `String` en vez de imprimir, `dbg!` registra el
-valor **y lo devuelve**, `todo!` entra en pánico si llega a ejecutarse, y
-`eprintln!` escribe a `stderr` en vez de a `stdout`.
+código que genera código y difiere la explicación al Capítulo 20. El curso, en
+[Macros](https://google.github.io/comprehensive-rust/control-flow-basics/macros.html),
+confirma que una macro "can take a variable number of arguments" — pero
+**no da la razón**: dice explícitamente que por qué se definen como macros y a
+qué se expanden "is not especially critical". Corrección del 2026-08-16: una
+versión anterior de este párrafo atribuía al curso una justificación —que Rust
+carece de sobrecarga, argumentos por defecto y número variable de
+parámetros— que esa página no contiene; se verificó contra el texto real de la
+página y no aparece. Esa razón sigue siendo cierta como propiedad del lenguaje,
+pero es aportación de esta nota, no una cita del curso: una función normal de
+Rust no puede aceptar `println!("{} y {}", a, b)` y `println!("solo esto")` con
+la misma firma precisamente porque el lenguaje no tiene esos tres mecanismos.
+Dicho así, el `!` deja de ser un adorno sintáctico y pasa a señalar exactamente
+dónde está el límite del sistema de funciones. El curso sí completa el
+repertorio mínimo con su semántica: `format!` devuelve un `String` en vez de
+imprimir, `dbg!` registra el valor **y lo devuelve**, `todo!` entra en pánico
+si llega a ejecutarse, y `eprintln!` escribe a `stderr` en vez de a `stdout`.
 
 Ese último detalle conecta directo con el ejercicio de este capítulo: `@s2` exige
 que la salida termine en un solo LF y que vaya a la salida estándar. Saber que
