@@ -13,6 +13,28 @@ añade como entrada nueva.
 
 ## Entradas
 
+- **2026-09-07** — **Corregida una atribución incorrecta en la nota del Capítulo
+  1** (Tarea 2 del ciclo de auto-mejora). La sección "Fuente complementaria" decía
+  que el curso Comprehensive Rust "da la razón operativa" de por qué `println!`
+  tiene que ser macro —que Rust no tiene sobrecarga, argumentos por defecto ni
+  parámetros variádicos— en su página
+  [Macros](https://google.github.io/comprehensive-rust/control-flow-basics/macros.html).
+  Verificado contra esa página dos veces por separado: solo dice *"Macros are
+  expanded into Rust code during compilation, and can take a variable number of
+  arguments"*, sin explicar el porqué. La razón "no hay sobrecarga/argumentos por
+  defecto/variádicos" es cierta sobre Rust, pero no viene del curso — es una
+  inferencia de la propia nota. Reescrito para citar literalmente lo que la
+  página dice y marcar la inferencia como propia, en vez de atribuírsela al
+  curso. El resto de la sección (semántica de `dbg!`, `todo!`, `eprintln!`) se
+  verificó también contra la misma página y **sí** es correcto, así que se dejó
+  igual. De paso se re-verificaron sin encontrar fallos: las dos listas de
+  "Benefits of Rust" y las coordenadas de "What is Rust?" citadas en la nota del
+  Capítulo 0, la tabla de valores por defecto de los perfiles `dev`/`release` de
+  Cargo (§5 del Capítulo 1) y la versión de estabilización de la edición 2024
+  (Rust 1.85.0, confirmado contra `releases.rs`). El Capítulo 2 sigue en curso
+  (fase C3) y quedó fuera de esta revisión, como exige el método. PR abierta
+  contra `main`; sin auto-merge, como siempre.
+
 - **2026-08-09** — **Un service worker huérfano de otro sitio del mismo dominio
   llevaba meses sirviendo este sitio desde su caché.** El síntoma que lo destapó
   era doméstico: había que pulsar Ctrl+F5 *cada vez* para ver un cambio

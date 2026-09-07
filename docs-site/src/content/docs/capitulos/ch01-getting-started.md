@@ -821,17 +821,19 @@ qué existen** las ediciones, en vez de aceptarlas como una línea más del
 manifiesto.
 
 **3. Por qué `println!` es macro y no función.** El libro dice que las macros son
-código que genera código y difiere la explicación al Capítulo 20. El curso da la
-razón operativa en
-[Macros](https://google.github.io/comprehensive-rust/control-flow-basics/macros.html):
-hace falta manejar un número arbitrario de argumentos según la cadena de formato,
-y una función normal de Rust no puede — porque el lenguaje **no tiene sobrecarga,
-ni argumentos por defecto, ni número variable de parámetros**. Dicho así, el `!`
-deja de ser un adorno sintáctico y pasa a señalar exactamente dónde está el
-límite del sistema de funciones. Y completa el repertorio mínimo con su
-semántica: `format!` devuelve un `String` en vez de imprimir, `dbg!` registra el
-valor **y lo devuelve**, `todo!` entra en pánico si llega a ejecutarse, y
-`eprintln!` escribe a `stderr` en vez de a `stdout`.
+código que genera código y difiere la explicación al Capítulo 20. El curso
+confirma el hecho operativo en
+[Macros](https://google.github.io/comprehensive-rust/control-flow-basics/macros.html)
+(literal): *"Macros are expanded into Rust code during compilation, and can take
+a variable number of arguments."* La página no dice **por qué** hace falta una
+macro para eso — esa parte es una inferencia de esta nota, no una cita del curso:
+una función normal de Rust no puede tomar un número variable de argumentos porque
+el lenguaje no tiene sobrecarga, argumentos por defecto ni parámetros variádicos.
+Dicho así, el `!` deja de ser un adorno sintáctico y pasa a señalar exactamente
+dónde está el límite del sistema de funciones. Y el curso completa el repertorio
+mínimo con su semántica: `format!` devuelve un `String` en vez de imprimir, `dbg!`
+registra el valor **y lo devuelve**, `todo!` entra en pánico si llega a
+ejecutarse, y `eprintln!` escribe a `stderr` en vez de a `stdout`.
 
 Ese último detalle conecta directo con el ejercicio de este capítulo: `@s2` exige
 que la salida termine en un solo LF y que vaya a la salida estándar. Saber que
