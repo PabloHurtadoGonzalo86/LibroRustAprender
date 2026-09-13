@@ -821,16 +821,29 @@ qué existen** las ediciones, en vez de aceptarlas como una línea más del
 manifiesto.
 
 **3. Por qué `println!` es macro y no función.** El libro dice que las macros son
-código que genera código y difiere la explicación al Capítulo 20. El curso da la
-razón operativa en
-[Macros](https://google.github.io/comprehensive-rust/control-flow-basics/macros.html):
-hace falta manejar un número arbitrario de argumentos según la cadena de formato,
-y una función normal de Rust no puede — porque el lenguaje **no tiene sobrecarga,
-ni argumentos por defecto, ni número variable de parámetros**. Dicho así, el `!`
-deja de ser un adorno sintáctico y pasa a señalar exactamente dónde está el
-límite del sistema de funciones. Y completa el repertorio mínimo con su
-semántica: `format!` devuelve un `String` en vez de imprimir, `dbg!` registra el
-valor **y lo devuelve**, `todo!` entra en pánico si llega a ejecutarse, y
+código que genera código y difiere la explicación al Capítulo 20. El curso reparte
+la razón operativa entre dos páginas seguidas, y hay que leerlas en ese orden
+porque la segunda explica la primera. En
+[Functions](https://google.github.io/comprehensive-rust/control-flow-basics/functions.html)
+está la ausencia (literal): *"Overloading is not supported – each function has a
+single implementation"*, y *"Always takes a fixed number of parameters. Default
+arguments are not supported. Macros can be used to support variadic
+functions."* — la propia página nombra ya la vía de escape. En
+[Macros](https://google.github.io/comprehensive-rust/control-flow-basics/macros.html)
+está la vía en sí (literal): *"Macros are expanded into Rust code during
+compilation, and can take a variable number of arguments."* Esa misma página
+añade, en sus notas para quien imparte el curso, que el propio curso no le da
+demasiada importancia a este porqué (literal): *"Why they are defined as
+macros, and what they expand to, is not especially critical."* — así que la
+conexión entre las dos páginas que sigue no es del curso, es el hilo que esta
+nota traza entre lo que sí dicen las dos: una función normal de Rust tiene
+número de parámetros fijo, sin sobrecarga ni valores por defecto, así que no
+puede aceptar un `{}` por cada argumento de una cadena de formato de longitud
+variable — y esa es la puerta que abre `println!` al ser macro en vez de
+función. El resto del repertorio con su semántica exacta, también del curso:
+`format!` funciona "just like `println!` but returns the result as a
+string", `dbg!` "logs the value of the expression and returns it", `todo!`
+"marks a bit of code as not-yet-implemented [...] it will panic" si se ejecuta, y
 `eprintln!` escribe a `stderr` en vez de a `stdout`.
 
 Ese último detalle conecta directo con el ejercicio de este capítulo: `@s2` exige

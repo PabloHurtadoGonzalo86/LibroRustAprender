@@ -13,6 +13,40 @@ añade como entrada nueva.
 
 ## Entradas
 
+- **2026-09-13** — **Cuarta corrección de la misma atribución en la nota del
+  Capítulo 1, y esta vez completa.** Tarea 2 de auto-mejora: con el Capítulo 2
+  en curso (excluido de revisión, ver `progress/current.md`), tocaba revisar
+  `ch00-introduccion.md` y `ch01-getting-started.md`, los dos capítulos que
+  llevaban desde el 2026-08-09 sin pasar por esta tarea. `ch00` se comprobó
+  íntegro contra `Benefits of Rust` y `What is Rust?` de Comprehensive Rust
+  (fetch directo): sin cambios. `ch01` sí tenía un problema real, y no era
+  nuevo: el párrafo "3. Por qué `println!` es macro y no función" atribuía a
+  la página [Macros](https://google.github.io/comprehensive-rust/control-flow-basics/macros.html)
+  del curso la razón de que Rust no admite sobrecarga, argumentos por defecto
+  ni parámetros variádicos — algo que esa página no dice.
+  **Este mismo párrafo ya se había "corregido" tres veces antes**, en tres
+  ramas que nunca se fusionaron a `main` (siguen ahí, sin PR fusionada):
+  `auto-mejora/2026-08-11-revision-docs` (commit `b9b27a7`),
+  `auto-mejora/2026-08-16-revision-docs` (commit `e88be8b`) y
+  `auto-mejora/2026-09-07` (commit `08924da`). Las tres llegaron a la misma
+  conclusión a medias: que la razón no está en ninguna página del curso y hay
+  que marcarla entera como aportación propia de la nota. **Es una conclusión
+  incompleta** — ninguna de las tres comprobó la página
+  [Functions](https://google.github.io/comprehensive-rust/control-flow-basics/functions.html),
+  que sí contiene la frase, literal: *"Overloading is not supported"* y
+  *"Default arguments are not supported. Macros can be used to support
+  variadic functions."* Verificado con `WebFetch` en esta pasada. La
+  corrección de hoy cita `Functions` para el hecho y `Macros` para la vía de
+  escape (incluida su nota para instructores, *"is not especially critical"*,
+  que las tres ramas anteriores sí habían encontrado), y dice explícitamente
+  que el hilo que conecta ambas páginas es de esta nota, no del curso.
+  **Aviso para Pablo, no solo para el registro:** que la misma corrección se
+  proponga cuatro veces sin fusionarse ninguna sugiere que conviene revisar
+  qué está pasando con esas tres Pull Requests — si siguen abiertas, se
+  perdieron, o se cerraron sin fusionar — antes de que la quinta pasada
+  vuelva a tropezar con lo mismo. PR de esta entrada: por confirmar al
+  abrirse.
+
 - **2026-08-09** — **Un service worker huérfano de otro sitio del mismo dominio
   llevaba meses sirviendo este sitio desde su caché.** El síntoma que lo destapó
   era doméstico: había que pulsar Ctrl+F5 *cada vez* para ver un cambio
